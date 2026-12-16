@@ -1,0 +1,736 @@
+import html
+import importlib.abc
+import importlib.machinery
+import json
+import re
+import os
+import sys
+from html.parser import HTMLParser
+
+import _extera
+
+
+# Stub
+
+TERMINAL = {
+    "getSuperclass": None,
+    "getGenericSuperclass": None,
+    "getEnclosingClass": None,
+    "getDeclaringClass": None,
+    "getParent": None,
+    "getNext": None,
+    "getCause": None,
+    "poll": None,
+    "readLine": None,
+    "read": -1,
+    "hasNext": False,
+    "hasMoreElements": False,
+    "moveToNext": False,
+    "moveToFirst": False,
+    "isAlive": False,
+    "isAttachedToWindow": False,
+    "isShown": False,
+}
+
+
+def lenient(name, item):
+    if item in ("getName", "getCanonicalName", "getTypeName"):
+        return lambda *args, **kwargs: str(name)
+    if item == "getSimpleName":
+        return lambda *args, **kwargs: str(name).replace("$", ".").split(".")[-1]
+    if item in ("getDeclaredMethod", "getMethod"):
+        return lambda method_name="", *args, **kwargs: Missing("%s.%s" % (name, method_name))
+    if item in TERMINAL:
+        value = TERMINAL[item]
+        return lambda *args, **kwargs: value
+    return Stub(name + "." + item)
+
+
+class Stub:
+    def __init__(self, name="stub"):
+        object.__setattr__(self, "_name", name)
+
+    def __getattr__(self, item):
+        if item.startswith("__") and item.endswith("__"):
+            raise AttributeError(item)
+        return lenient(self._name, item)
+
+    def __setattr__(self, key, value):
+        object.__setattr__(self, key, value)
+
+    def __call__(self, *args, **kwargs):
+        return Stub(self._name + "()")
+
+    def __instancecheck__(self, obj):
+        name = str(object.__getattribute__(self, "_name"))
+        if name in ("java.lang.Class", "java.chaquopy.JavaClass", "java.lang.Object", "java.chaquopy.JavaObject"):
+            return isinstance(obj, (type, Stub)) or hasattr(obj, "_java_name") or hasattr(obj, "getName")
+        other = getattr(obj, "_java_name", None) or getattr(type(obj), "_java_name", None)
+        if isinstance(obj, Stub):
+            other = object.__getattribute__(obj, "_name")
+        return bool(other) and str(other).split("(")[0] == name
+
+    def __subclasscheck__(self, cls):
+        other = getattr(cls, "_java_name", None)
+        return bool(other) and str(other) == str(object.__getattribute__(self, "_name"))
+
+    def __bool__(self):
+        return True
+
+    def __iter__(self):
+        return iter(())
+
+    def __len__(self):
+        return 0
+
+    def __int__(self):
+        return 0
+
+    def __float__(self):
+        return 0.0
+
+    def __index__(self):
+        return 0
+
+    def _zero(self, *args):
+        return 0
+
+    def _union(self, other):
+        if other is None or isinstance(other, (type, Stub, str)) or hasattr(other, "__origin__"):
+            return self
+        return 0
+
+    __add__ = __radd__ = __sub__ = __rsub__ = _zero
+    __mul__ = __rmul__ = __truediv__ = __rtruediv__ = _zero
+    __floordiv__ = __rfloordiv__ = __mod__ = __rmod__ = _zero
+    __or__ = __ror__ = _union
+    __and__ = __rand__ = __xor__ = __rxor__ = _zero
+    __lshift__ = __rlshift__ = __rshift__ = __rrshift__ = _zero
+    __neg__ = __pos__ = __invert__ = __abs__ = _zero
+
+    def __getitem__(self, item):
+        return Stub(self._name + "[]")
+
+    def __setitem__(self, item, value):
+        return None
+
+    def __contains__(self, item):
+        return False
+
+    def __fspath__(self):
+        import tempfile
+        path = os.path.join(tempfile.gettempdir(), "mawgram_plugins")
+        os.makedirs(path, exist_ok=True)
+        return path
+    __lt__ = __le__ = __gt__ = __ge__ = lambda self, other: False
+
+    def __str__(self):
+        return ""
+
+    def __repr__(self):
+        return f"<stub {self._name}>"
+
+    def __eq__(self, other):
+        return isinstance(other, Stub)
+
+    def __hash__(self):
+        return hash(self._name)
+
+    def __mro_entries__(self, bases):
+        return (object,)
+
+
+# Shims
+
+def _open_url(url):
+    _extera.open_url(str(url))
+    return True
+
+
+class _Toast:
+    LENGTH_SHORT = 0
+    LENGTH_LONG = 1
+
+    def __init__(self, text):
+        self._text = str(text)
+
+    @staticmethod
+    def makeText(context, text, duration=0):
+        return _Toast(text)
+
+    def show(self):
+        _extera.toast(self._text)
+
+
+class _Uri:
+    _java_name = "android.net.Uri"
+
+    def __init__(self, value):
+        self._value = str(value)
+
+    @staticmethod
+    def parse(value):
+        return _Uri(value)
+
+    @staticmethod
+    def fromFile(file):
+        path = file.getAbsolutePath() if hasattr(file, "getAbsolutePath") else str(file)
+        return _Uri("file:///" + str(path).replace("\\", "/").lstrip("/"))
+
+    def getPath(self):
+        import exd_picker
+        return exd_picker.uri_path(self)
+
+    def getLastPathSegment(self):
+        return os.path.basename(self.getPath())
+
+    def getScheme(self):
+        return self._value.split(":", 1)[0] if ":" in self._value else ""
+
+    def getHost(self):
+        import urllib.parse
+        return urllib.parse.urlsplit(self._value).hostname
+
+    def getQueryParameter(self, name):
+        import urllib.parse
+        values = urllib.parse.parse_qs(urllib.parse.urlsplit(self._value).query).get(str(name))
+        return values[0] if values else None
+
+    def toString(self):
+        return self._value
+
+    def __str__(self):
+        return self._value
+
+
+class _Intent(Stub):
+    ACTION_VIEW = "android.intent.action.VIEW"
+    ACTION_SEND = "android.intent.action.SEND"
+    ACTION_SEND_MULTIPLE = "android.intent.action.SEND_MULTIPLE"
+    ACTION_GET_CONTENT = "android.intent.action.GET_CONTENT"
+    ACTION_OPEN_DOCUMENT = "android.intent.action.OPEN_DOCUMENT"
+    ACTION_OPEN_DOCUMENT_TREE = "android.intent.action.OPEN_DOCUMENT_TREE"
+    ACTION_CREATE_DOCUMENT = "android.intent.action.CREATE_DOCUMENT"
+    ACTION_PICK = "android.intent.action.PICK"
+    CATEGORY_OPENABLE = "android.intent.category.OPENABLE"
+    EXTRA_ALLOW_MULTIPLE = "android.intent.extra.ALLOW_MULTIPLE"
+    EXTRA_MIME_TYPES = "android.intent.extra.MIME_TYPES"
+    EXTRA_TEXT = "android.intent.extra.TEXT"
+    EXTRA_STREAM = "android.intent.extra.STREAM"
+    FLAG_GRANT_READ_URI_PERMISSION = 1
+    FLAG_ACTIVITY_NEW_TASK = 0x10000000
+
+    def __init__(self, action=None, uri=None, *args):
+        Stub.__init__(self, "Intent")
+        object.__setattr__(self, "action", action)
+        object.__setattr__(self, "uri", uri)
+
+    def addFlags(self, flags):
+        return self
+
+    def setFlags(self, flags):
+        return self
+
+    def setData(self, uri):
+        object.__setattr__(self, "uri", uri)
+        return self
+
+    def setAction(self, action):
+        object.__setattr__(self, "action", action)
+        return self
+
+    def setType(self, mime):
+        object.__setattr__(self, "_type", mime)
+        return self
+
+    def addCategory(self, category):
+        return self
+
+    def putExtra(self, key, value=None):
+        extras = self.__dict__.get("_extras")
+        if extras is None:
+            extras = {}
+            object.__setattr__(self, "_extras", extras)
+        extras[str(key)] = value
+        return self
+
+    def getData(self):
+        return self.__dict__.get("uri")
+
+    def getAction(self):
+        return self.__dict__.get("action")
+
+    def getClipData(self):
+        clip = self.__dict__.get("_clip")
+        if not clip:
+            return None
+        return _ClipData(clip)
+
+    def getStringExtra(self, key):
+        return (self.__dict__.get("_extras") or {}).get(str(key))
+
+
+def _plugin_files_dir(kind="files"):
+    import exd_java
+    import file_utils
+    try:
+        import extera_host
+        plugin_id = extera_host.current_plugin_id()
+    except Exception:
+        plugin_id = None
+    if kind == "cache":
+        path = file_utils.get_plugin_cache_dir(plugin_id) if plugin_id else None
+    else:
+        path = file_utils.get_plugin_dir(plugin_id) if plugin_id else None
+    if not path:
+        import tempfile
+        path = os.path.join(tempfile.gettempdir(), "mawgram_plugins")
+        os.makedirs(path, exist_ok=True)
+    return exd_java.File(path)
+
+
+class _ClipItem:
+    def __init__(self, uri):
+        self._uri = uri
+
+    def getUri(self):
+        return self._uri
+
+
+class _ClipData:
+    def __init__(self, uris):
+        self._uris = list(uris)
+
+    def getItemCount(self):
+        return len(self._uris)
+
+    def getItemAt(self, index):
+        return _ClipItem(self._uris[int(index)])
+
+
+class _Context(Stub):
+    def getContentResolver(self, *args):
+        import exd_picker
+        return exd_picker.ContentResolver()
+
+    def startActivityForResult(self, intent, request_code=0, *args):
+        import exd_picker
+        if exd_picker.start_for_result(intent, request_code, self):
+            return None
+        uri = getattr(intent, "uri", None)
+        if uri is not None:
+            _open_url(uri)
+        return None
+
+    def startActivity(self, intent, *args):
+        import exd_picker
+        if exd_picker.start_for_result(intent, 0, self):
+            return None
+        uri = getattr(intent, "uri", None)
+        if uri is not None:
+            _open_url(uri)
+
+    def getFilesDir(self, *args):
+        return _plugin_files_dir()
+
+    def getFilesDirFixed(self, *args):
+        return _plugin_files_dir()
+
+    def getExternalFilesDir(self, *args):
+        return _plugin_files_dir()
+
+    def getCacheDir(self, *args):
+        return _plugin_files_dir("cache")
+
+    def getExternalCacheDir(self, *args):
+        return _plugin_files_dir("cache")
+
+    def getDataDir(self, *args):
+        return _plugin_files_dir()
+
+    def getPackageName(self, *args):
+        return "com.exteragram.messenger"
+
+    def getParentActivity(self):
+        return self
+
+
+class _ClassAccessor:
+    def __init__(self, name):
+        self.name = name
+
+    def __get__(self, obj, owner):
+        name = self.name
+
+        def getter(*args):
+            import exd_java
+            return exd_java.JavaClassInfo(name, owner)
+        return getter
+
+
+def _attach_class_getters(exd_java):
+    import inspect
+    import tgnet_bridge
+    for cls in (tgnet_bridge.ConnectionsManager, tgnet_bridge.MessagesController, tgnet_bridge.UserConfig):
+        exd_java._CLASSES.setdefault(cls._java_name, cls)
+    for name, cls in list(exd_java._CLASSES.items()):
+        if not isinstance(cls, type):
+            continue
+        try:
+            inspect.getattr_static(cls, "getClass")
+            continue
+        except AttributeError:
+            pass
+        try:
+            setattr(cls, "getClass", _ClassAccessor(getattr(cls, "_java_name", None) or name))
+        except Exception:
+            pass
+
+
+_BROWSER_EXTERNAL = [True]
+
+
+class _Browser:
+    @staticmethod
+    def openUrl(context, url, *args):
+        if not _BROWSER_EXTERNAL[0]:
+            _BROWSER_EXTERNAL[0] = True
+            return None
+        return _open_url(str(getattr(url, "toString", lambda: url)()))
+
+    @staticmethod
+    def openInTelegramBrowser(context, url, *args):
+        _Browser.openUrl(context, url)
+        return True
+
+    @staticmethod
+    def openInExternalBrowser(context, url, *args):
+        return _open_url(str(getattr(url, "toString", lambda: url)()))
+
+    @staticmethod
+    def openInExternalApp(context, url, *args):
+        _open_url(str(getattr(url, "toString", lambda: url)()))
+        return True
+
+    @staticmethod
+    def isInternalUrl(url, *args):
+        text = str(getattr(url, "toString", lambda: url)())
+        return text.startswith(("tg://", "https://t.me/", "http://t.me/", "https://telegram.me/"))
+
+    @staticmethod
+    def isTelegraphUrl(url, *args):
+        return "telegra.ph/" in str(url)
+
+
+class LenientMeta(type):
+    def __getattr__(cls, item):
+        if item.startswith("__") and item.endswith("__"):
+            raise AttributeError(item)
+        return lenient(cls.__name__, item)
+
+
+class Missing(Stub):
+    def __bool__(self):
+        return False
+
+
+class _ApplicationLoader(metaclass=LenientMeta):
+    applicationContext = _Context("applicationContext")
+
+    @staticmethod
+    def getFilesDirFixed(*args):
+        return _plugin_files_dir()
+
+    @staticmethod
+    def getCacheDirFixed(*args):
+        return _plugin_files_dir("cache")
+
+
+class _LaunchActivity:
+    instance = _Context("LaunchActivity")
+
+
+class _AndroidUtilities(Stub):
+    @staticmethod
+    def addToClipboard(text):
+        _extera.copy(str(text))
+        return True
+
+    @staticmethod
+    def runOnUIThread(runnable, delay=0):
+        run = getattr(runnable, "run", runnable)
+        _extera.run_on_main(run, int(delay or 0))
+
+    @staticmethod
+    def dp(value):
+        import android_views
+        return android_views.dp(value)
+
+    @staticmethod
+    def displaySize():
+        import android_views
+        return android_views.displaySize
+
+
+class _LocaleController(Stub):
+    @staticmethod
+    def getString(*args):
+        for value in args:
+            if isinstance(value, str):
+                return value
+        return ""
+
+    @staticmethod
+    def formatString(*args):
+        return ""
+
+
+def _jarray(kind, values):
+    if isinstance(values, int) and not isinstance(values, bool):
+        default = None
+        if kind in (int, float):
+            default = kind()
+        elif kind is bool:
+            default = False
+        return [default] * values
+    return list(values)
+
+
+def _dynamic_proxy(*interfaces):
+    bases = tuple(i for i in interfaces if isinstance(i, type))
+    if not bases:
+        return object
+    for candidate in (bases, bases[:1]):
+        try:
+            return type("DynamicProxy", candidate, {})
+        except TypeError:
+            continue
+    return object
+
+
+def _widget_shims():
+    import android_views
+    return {
+        "android.widget": {
+            "LinearLayout": android_views.LinearLayout,
+            "FrameLayout": android_views.FrameLayout,
+            "ScrollView": android_views.ScrollView,
+            "TextView": android_views.TextView,
+            "EditText": android_views.EditText,
+            "ImageView": android_views.ImageView,
+            "Button": android_views.Button,
+            "CompoundButton": android_views.CompoundButton,
+            "CheckBox": android_views.CheckBox,
+            "Switch": android_views.Switch,
+            "SeekBar": android_views.SeekBar,
+            "ProgressBar": android_views.ProgressBar,
+            "Toast": _Toast,
+        },
+        "android.view": {
+            "View": android_views.View,
+            "Gravity": android_views.Gravity,
+        },
+        "android.graphics": {
+            "Bitmap": android_views.Bitmap,
+            "Canvas": android_views.Canvas,
+            "Paint": android_views.Paint,
+            "RectF": android_views.RectF,
+            "Typeface": android_views.Typeface,
+        },
+        "android.graphics.drawable": {
+            "GradientDrawable": android_views.GradientDrawable,
+            "ColorDrawable": android_views.ColorDrawable,
+            "BitmapDrawable": android_views.BitmapDrawable,
+            "Drawable": android_views.Drawable,
+            "LayerDrawable": android_views.LayerDrawable,
+        },
+        "android.text": {
+            "TextWatcher": android_views.TextWatcher,
+        },
+        "android.view.animation": {
+            "DecelerateInterpolator": android_views.DecelerateInterpolator,
+            "OvershootInterpolator": android_views.OvershootInterpolator,
+        },
+        "org.telegram.ui.Components": {
+            "LayoutHelper": android_views.LayoutHelper,
+        },
+        "org.telegram.ui.ActionBar": {
+            "BottomSheet": android_views.BottomSheet,
+            "AlertDialog": android_views.AlertDialog,
+            "Theme": android_views.Theme,
+        },
+    }
+
+
+SHIMS = {
+    "android.widget": {"Toast": _Toast},
+    "android.net": {"Uri": _Uri},
+    "android.content": {"Intent": _Intent},
+    "org.telegram.messenger.browser": {"Browser": _Browser},
+    "org.telegram.messenger": {
+        "ApplicationLoader": _ApplicationLoader,
+        "AndroidUtilities": _AndroidUtilities("AndroidUtilities"),
+        "LocaleController": _LocaleController("LocaleController"),
+    },
+    "org.telegram.ui": {"LaunchActivity": _LaunchActivity},
+    "org.telegram.tgnet": {},
+    "org.telegram.tgnet.tl": {},
+    "java": {
+        "jclass": lambda name: Stub(str(name)),
+        "dynamic_proxy": _dynamic_proxy,
+        "jarray": lambda kind: (lambda values: _jarray(kind, values)),
+        "cast": lambda kind, value: value,
+        "jint": int,
+        "jlong": int,
+        "jboolean": bool,
+        "jfloat": float,
+        "jdouble": float,
+    },
+}
+
+ROOTS = ("java", "android", "androidx", "org", "com", "kotlin", "dalvik",
+         "de", "me", "io")
+
+
+class _StubModule(type(sys)):
+    def __getattr__(self, item):
+        if item.startswith("__") and item.endswith("__"):
+            raise AttributeError(item)
+        value = Stub(self.__name__ + "." + item)
+        setattr(self, item, value)
+        return value
+
+
+class _Finder(importlib.abc.MetaPathFinder, importlib.abc.Loader):
+    def find_spec(self, fullname, path, target=None):
+        root = fullname.split(".")[0]
+        if root not in ROOTS:
+            return None
+        if fullname != root and root in ("com", "io", "me", "de") \
+                and not fullname.startswith(
+                    ("com.exteragram", "com.google.android", "com.chaquo",
+                     "de.robv", "me.", "io.")):
+            return None
+        return importlib.machinery.ModuleSpec(fullname, self, is_package=True)
+
+    def create_module(self, spec):
+        module = _StubModule(spec.name)
+        module.__path__ = []
+        for key, value in SHIMS.get(spec.name, {}).items():
+            setattr(module, key, value)
+        return module
+
+    def exec_module(self, module):
+        pass
+
+
+def install():
+    if not any(isinstance(f, _Finder) for f in sys.meta_path):
+        import android_views
+        for module, shims in _widget_shims().items():
+            SHIMS.setdefault(module, {}).update(shims)
+        import tgnet_bridge
+        tgnet_bridge.install(SHIMS)
+        import exd_java
+        import exd_java_more
+        import exd_java_more2
+        import exd_java_more3
+        import exd_java_more4
+        exd_java.install(SHIMS)
+        import exd_android
+        exd_android.install(SHIMS)
+        import exd_xposed
+        exd_xposed.install(SHIMS)
+        import exd_webview
+        exd_webview.install(SHIMS)
+        import exd_context
+        exd_context.install(SHIMS)
+        import exd_pickers
+        exd_pickers.install(SHIMS)
+        import exd_misc
+        exd_misc.install(SHIMS)
+        import exd_player
+        exd_player.install(SHIMS)
+        import exd_profile
+        exd_profile.install(SHIMS)
+        SHIMS["java"]["jclass"] = lambda name: exd_java.lookup(str(name)) or Stub(str(name))
+        _attach_class_getters(exd_java)
+        android = SHIMS.setdefault("org.telegram.messenger", {})["AndroidUtilities"]
+        android.displaySize = android_views.displaySize
+        android.density = android_views.density()
+        sys.meta_path.append(_Finder())
+    if sys.platform == "win32" and "fcntl" not in sys.modules:
+        sys.modules["fcntl"] = _fcntl_module()
+
+
+def _fcntl_module():
+    module = type(sys)("fcntl")
+    for index, name in enumerate(
+            ("LOCK_SH", "LOCK_EX", "LOCK_NB", "LOCK_UN", "F_GETFL", "F_SETFL",
+             "F_GETFD", "F_SETFD", "FD_CLOEXEC")):
+        setattr(module, name, 1 << index)
+    module.flock = lambda *args, **kwargs: None
+    module.lockf = lambda *args, **kwargs: None
+    module.fcntl = lambda *args, **kwargs: 0
+    module.ioctl = lambda *args, **kwargs: 0
+    return module
+
+
+# Send params
+
+class SendMessageParams:
+    def __init__(self, peer=None, message="", reply_to=0):
+        self.peer = peer
+        self.message = message
+        self.caption = None
+        self.entities = []
+        self.replyToMsg = _ReplyStub(reply_to) if reply_to else None
+        self.replyToTopMsg = None
+        self.replyQuote = None
+        self.replyQuoteOffset = None
+        self.replyQuoteLength = None
+        self.replyMarkup = None
+        self.params = None
+        self.notify = True
+        self.scheduleDate = 0
+        self.searchLinks = True
+        self.photo = None
+        self.document = None
+        self.path = None
+
+
+class _ReplyStub(Stub):
+    def __init__(self, msg_id):
+        Stub.__init__(self, "replyToMsg")
+        object.__setattr__(self, "id", msg_id)
+        object.__setattr__(self, "messageText", "")
+        object.__setattr__(self, "messageOwner", None)
+
+
+# Formatting
+
+def format_text(text, parse_mode):
+    from text_formatting import parse_text
+    mode = (parse_mode or "").lower()
+    if mode not in ("html", "markdown"):
+        return text, []
+    key = "message"
+    parsed = parse_text(str(text or ""), mode, is_caption=False)
+    return parsed.get(key, str(text)), parsed.get("entities") or []
+
+
+def to_dialog_id(peer):
+    if isinstance(peer, Stub):
+        return 0
+    try:
+        return int(peer)
+    except Exception:
+        value = getattr(peer, "user_id", None) or getattr(peer, "channel_id", None) \
+            or getattr(peer, "chat_id", None)
+        return int(value or 0)
+
+
+def send(peer, text, parse_mode=None, reply_to=0):
+    plain, entities = format_text(str(text or ""), parse_mode)
+    _extera.send_message(
+        to_dialog_id(peer), plain, json.dumps(entities), int(reply_to or 0))

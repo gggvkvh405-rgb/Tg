@@ -1,0 +1,56 @@
+# Maintainer: mawwki <https://github.com/mawwki/MawGram>
+# Arch Linux / CachyOS PKGBUILD for MawGram (pre-built universal x86_64 binary)
+pkgname=mawgram-bin
+pkgver=0.6.9.7
+pkgrel=1
+pkgdesc="MawGram — Material 3 Expressive & Glass Telegram Desktop fork with Python plugins and built-in store"
+arch=('x86_64')
+url="https://github.com/mawwki/MawGram"
+license=('GPL-3.0-or-later')
+depends=('glibc' 'glib2' 'dbus' 'fontconfig' 'freetype2' 'libx11' 'libxcb' 'wayland' 'mesa' 'alsa-lib' 'hicolor-icon-theme')
+optdepends=(
+  'pipewire-pulse: audio playback & voice calls'
+  'xdg-desktop-portal: native Wayland file dialogs and screen sharing'
+)
+provides=('mawgram')
+conflicts=('mawgram')
+options=('!strip')
+source=("MawGram-linux-x64-${pkgver}.tar.gz::https://github.com/mawwki/MawGram/releases/download/v${pkgver}-beta/MawGram-linux-x64.tar.gz")
+sha256sums=('SKIP')
+
+package() {
+  install -dm755 "${pkgdir}/opt/mawgram"
+  cp -a "${srcdir}/MawGram/." "${pkgdir}/opt/mawgram/"
+
+  install -dm755 "${pkgdir}/usr/bin"
+  ln -sf /opt/mawgram/MawGram "${pkgdir}/usr/bin/mawgram"
+
+  if [ -f "${pkgdir}/opt/mawgram/MawGram.png" ]; then
+    install -Dm644 "${pkgdir}/opt/mawgram/MawGram.png" "${pkgdir}/usr/share/icons/hicolor/256x256/apps/mawgram.png"
+  fi
+
+  install -dm755 "${pkgdir}/usr/share/applications"
+  cat > "${pkgdir}/usr/share/applications/mawgram.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=MawGram
+Comment=Material 3 Expressive & Glass Telegram client
+Exec=/usr/bin/mawgram -- %u
+Icon=mawgram
+Terminal=false
+Categories=Network;InstantMessaging;Chat;
+MimeType=x-scheme-handler/tg;application/x-mawgram-plugin;
+StartupWMClass=MawGram
+EOF
+
+  install -dm755 "${pkgdir}/usr/share/mime/packages"
+  cat > "${pkgdir}/usr/share/mime/packages/mawgram-plugin.xml" <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-mawgram-plugin">
+    <comment>MawGram plugin</comment>
+    <glob pattern="*.plugin"/>
+  </mime-type>
+</mime-info>
+EOF
+}

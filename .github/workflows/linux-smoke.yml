@@ -1,0 +1,80 @@
+name: Linux Smoke Test
+
+# Verifies a MawGram-linux-x64.tar.gz inside a CLEAN Arch Linux container:
+# real libpython, RUNPATH, no "not found" in ldd, bundled Python imports
+# (cryptography, h2, httpx, certifi) and a real start under Xvfb.
+#
+# Manual run examples:
+#   gh workflow run linux-smoke.yml -f tag=v0.6.9.7-beta        (asset of a release)
+#   gh workflow run linux-smoke.yml -f run_id=1234567890        (artifact of a Linux Build run)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to download MawGram-linux-x64.tar.gz from'
+        required: false
+        default: ''
+      run_id:
+        description: 'Linux Build run id to take the MawGram-linux-x64 artifact from'
+        required: false
+        default: ''
+  workflow_call:
+    inputs:
+      artifact:
+        description: 'Artifact name of the current run that holds the archive'
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  smoke:
+    name: Clean Arch Linux smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout smoke test scripts
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: packaging/linux
+
+      - name: Fetch archive from the current workflow run
+        if: ${{ inputs.artifact != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.artifact }}
+          path: in
+
+      - name: Fetch archive from a release
+        if: ${{ inputs.tag != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mkdir -p in
+          gh release download "${{ inputs.tag }}" --pattern 'MawGram-linux-x64*.tar.gz' --dir in
+
+      - name: Fetch archive from a previous build run
+        if: ${{ inputs.run_id != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mkdir -p in
+          gh run download "${{ inputs.run_id }}" --name MawGram-linux-x64 --dir in
+
+      - name: Run smoke test in clean archlinux
+        run: |
+          ls -lh in
+          sha256sum in/*.tar.gz
+          docker run --rm \
+            -v "$PWD/in:/in:ro" \
+            -v "$PWD/packaging/linux:/smoke:ro" \
+            archlinux:latest \
+            /bin/bash -c '
+              grep -q DisableSandbox /etc/pacman.conf || sed -i "/^\[options\]/a DisableSandbox" /etc/pacman.conf
+              bash /smoke/smoke_test.sh /in
+            '

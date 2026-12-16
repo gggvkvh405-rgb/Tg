@@ -1,0 +1,1279 @@
+/*
+This file is part of Telegram Desktop,
+the official desktop application for the Telegram messaging service.
+
+For license and copyright information please follow this link:
+https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+*/
+using "ui/basic.style";
+using "ui/widgets/widgets.style";
+using "info/info.style";
+using "boxes/boxes.style";
+
+settingsButton: SettingsButton(infoProfileButton) {
+	style: boxTextStyle;
+	padding: margins(60px, 10px, 22px, 10px);
+	iconLeft: 20px;
+}
+settingsButtonRightLabelSpoiler: SettingsButton(settingsButton) {
+	rightLabel: FlatLabel(defaultSettingsRightLabel) {
+		palette: TextPalette(defaultTextPalette) {
+			spoilerFg: windowActiveTextFg;
+		}
+	}
+}
+settingsButtonNoIcon: SettingsButton(settingsButton) {
+	padding: margins(22px, 10px, 22px, 8px);
+}
+settingsButtonLight: SettingsButton(settingsButton) {
+	textFg: lightButtonFg;
+	textFgOver: lightButtonFgOver;
+}
+settingsButtonLightNoIcon: SettingsButton(settingsButtonLight, settingsButtonNoIcon) {
+}
+settingsButtonNoIconLocked: SettingsButton(settingsButtonNoIcon) {
+	toggle: Toggle(infoProfileToggle) {
+		lockIcon: icon {{ "info/info_rights_lock", menuIconFg }};
+	}
+	toggleOver: Toggle(infoProfileToggleOver) {
+		lockIcon: icon {{ "info/info_rights_lock", menuIconFgOver }};
+	}
+}
+settingsButtonActive: SettingsButton(infoMainButton, settingsButton) {
+}
+settingsAttentionButton: SettingsButton(settingsButtonNoIcon) {
+	textFg: attentionButtonFg;
+	textFgOver: attentionButtonFgOver;
+}
+settingsAttentionButtonWithIcon: SettingsButton(settingsButton) {
+	textFg: attentionButtonFg;
+	textFgOver: attentionButtonFgOver;
+}
+settingsFaqKeysLegendIcon: icon {{ "menu/keyboard", menuIconColor }};
+settingsFaqKeysLegendIconOver: icon {{ "menu/keyboard", windowBoldFgOver }};
+settingsFaqKeysLegend: IconButton {
+	width: 40px;
+	height: 40px;
+
+	icon: settingsFaqKeysLegendIcon;
+	iconOver: settingsFaqKeysLegendIconOver;
+	iconPosition: point(6px, 6px);
+
+	ripple: defaultRippleAnimation;
+	rippleAreaPosition: point(0px, 0px);
+	rippleAreaSize: 40px;
+}
+settingsExperimentalTitle: FlatLabel(defaultFlatLabel) {
+	minWidth: 100px;
+}
+settingsExperimentalAbout: FlatLabel(defaultFlatLabel) {
+	textFg: windowSubTextFg;
+	minWidth: 100px;
+	style: TextStyle(defaultTextStyle) {
+		font: font(12px);
+	}
+}
+settingsExperimentalTitlePadding: margins(22px, 9px, 66px, 1px);
+settingsExperimentalAboutPadding: margins(22px, 0px, 66px, 9px);
+settingsOptionDisabled: SettingsButton(settingsButtonNoIcon) {
+	textFg: windowSubTextFg;
+	textFgOver: windowSubTextFg;
+	textBg: windowBg;
+	textBgOver: windowBg;
+	toggleOver: infoProfileToggle;
+}
+settingsButtonDisabledWithIcon: SettingsButton(settingsButton) {
+	textFg: windowSubTextFg;
+	textFgOver: windowSubTextFg;
+}
+settingsButtonRightSkip: 23px;
+settingsScalePadding: margins(60px, 7px, 22px, 4px);
+settingsBigScalePadding: margins(21px, 7px, 21px, 4px);
+settingsSlider: SettingsSlider(defaultSettingsSlider) {
+	barFg: windowBgOver;
+	labelFg: windowSubTextFg;
+	labelFgActive: windowActiveTextFg;
+}
+settingsScale: MediaSlider(defaultContinuousSlider) {
+	seekSize: size(15px, 15px);
+}
+settingsScaleLabel: FlatLabel(defaultFlatLabel) {
+	textFg: windowActiveTextFg;
+}
+settingsUpdateToggle: SettingsButton(settingsButtonNoIcon) {
+	height: 40px;
+	padding: margins(22px, 8px, 22px, 8px);
+}
+settingsUpdateState: FlatLabel(defaultFlatLabel) {
+	textFg: windowSubTextFg;
+}
+settingsUpdate: SettingsButton(infoMainButton, settingsButtonNoIcon) {
+}
+settingsUpdateStatePosition: point(22px, 29px);
+
+settingsIconInterfaceScale: icon {{ "settings/interface_scale", menuIconColor }};
+exteraIconLogo: icon {{ "extera/logo", menuIconColor }};
+exteraIconGeneral: icon {{ "extera/media", menuIconColor }};
+exteraIconAppearance: icon {{ "extera/theme", menuIconColor }};
+exteraIconChats: icon {{ "extera/discussion", menuIconColor }};
+exteraIconPlugins: icon {{ "extera/plugins", menuIconColor }};
+exteraIconOpenCode: icon {{ "extera/open_code-24x24", menuIconColor }};
+exteraIconMore: icon {{ "title_menu_dots", menuIconColor }};
+exteraIconToBeginning: icon {{ "extera/to_beginning-24x24", menuIconColor }};
+exteraIconOther: icon {{ "extera/fave", menuIconColor }};
+exteraIconChannel: icon {{ "extera/channel", menuIconColor }};
+exteraIconForum: icon {{ "extera/groups", menuIconColor }};
+exteraIconTranslate: icon {{ "extera/translate", menuIconColor }};
+exteraIconWebsite: icon {{ "extera/language", menuIconColor }};
+exteraIconExport: icon {{ "extera/settings", menuIconColor }};
+exteraIconImport: icon {{ "extera/archive", menuIconColor }};
+exteraIconReset: icon {{ "extera/reset", menuIconColor }};
+exteraIconDeveloper: icon {{ "menu/profile", menuIconColor }};
+exteraCardMargin: margins(12px, 0px, 12px, 0px);
+exteraCardPadding: margins(0px, 8px, 0px, 8px);
+exteraCardRadius: 10px;
+exteraCardGap: 12px;
+exteraTitleAddPadding: margins(12px, 6px, 0px, 0px);
+exteraAboutPadding: margins(34px, 8px, 34px, 6px);
+exteraAbout: FlatLabel(defaultFlatLabel) {
+	minWidth: 64px;
+	textFg: windowSubTextFg;
+	style: TextStyle(defaultTextStyle) {
+		font: font(12px);
+	}
+}
+exteraButtonWithSubtitle: SettingsButton(settingsButtonNoIcon) {
+	padding: margins(22px, 8px, 22px, 28px);
+}
+exteraButtonWithLongSubtitle: SettingsButton(settingsButtonNoIcon) {
+	padding: margins(22px, 8px, 22px, 44px);
+}
+exteraSubtitle: FlatLabel(defaultFlatLabel) {
+	minWidth: 64px;
+	textFg: windowSubTextFg;
+	style: TextStyle(defaultTextStyle) {
+		font: font(12px);
+	}
+}
+exteraSubtitleSkip: 1px;
+exteraPreviewPadding: margins(16px, 8px, 16px, 8px);
+exteraPreviewAvatarHeight: 72px;
+exteraPreviewStickerHeight: 150px;
+exteraPreviewAvatar: 46px;
+exteraPreviewLine: 10px;
+exteraPreviewSkip: 14px;
+exteraPreviewBubble: 40px;
+exteraPluginMetaPadding: margins(22px, 0px, 22px, 4px);
+exteraPluginDescriptionPadding: margins(22px, 4px, 22px, 6px);
+exteraTrustedLabel: FlatLabel(defaultFlatLabel) {
+	textFg: windowActiveTextFg;
+}
+exteraUnknownLabel: FlatLabel(defaultFlatLabel) {
+	textFg: attentionButtonFg;
+}
+exteraAppIconCell: 62px;
+exteraAppIconPadding: 6px;
+exteraWelcomePointPadding: margins(22px, 4px, 22px, 4px);
+exteraWelcomeBadge: FlatLabel(defaultFlatLabel) {
+	textFg: attentionButtonFg;
+	style: TextStyle(defaultTextStyle) {
+		font: font(13px semibold);
+	}
+}
+exteraPluginCardMargin: margins(12px, 0px, 12px, 10px);
+exteraPluginCardSkip: 6px;
+exteraPluginSubtextPadding: margins(22px, 0px, 22px, 8px);
+exteraAiAuthorPadding: margins(22px, 10px, 22px, 2px);
+exteraAiMessagePadding: margins(22px, 0px, 22px, 6px);
+exteraFeedMediaPadding: margins(22px, 4px, 22px, 6px);
+exteraFeedMediaMaxHeight: 260px;
+exteraFeedMediaRadius: 12px;
+exteraPluginIcon: 42px;
+exteraPluginIconSkip: 14px;
+exteraHeaderLogoSize: 72px;
+exteraHeaderLogoPadding: margins(0px, 12px, 0px, 0px);
+exteraHeaderTitle: FlatLabel(defaultFlatLabel) {
+	style: TextStyle(defaultTextStyle) {
+		font: font(20px semibold);
+	}
+	textFg: windowBoldFg;
+}
+exteraHeaderTitlePadding: margins(0px, 10px, 0px, 0px);
+exteraHeaderVersion: FlatLabel(defaultFlatLabel) {
+	style: TextStyle(defaultTextStyle) {
+		font: font(14px);
+	}
+	textFg: windowSubTextFg;
+}
+exteraHeaderVersionPadding: margins(0px, 2px, 0px, 6px);
+
+settingsPremiumIconDouble: icon {{ "settings/premium/double", settingsIconFg }};
+settingsPremiumIconTags: icon {{ "settings/premium/tags", settingsIconFg }};
+
+settingsIconChatAutomation: icon {
+	{ size(24px, 24px), transparent },
+	{ "chat/ai_letters-20x20", menuIconColor, point(2px, 2px) },
+	{ "chat/ai_star1-20x20", menuIconColor, point(2px, 2px) },
+	{ "chat/ai_star2-20x20", menuIconColor, point(2px, 2px) },
+};
+
+settingsStoriesIconOrder: icon {{ "settings/premium/stories_order", premiumButtonBg1 }};
+settingsStoriesIconStealth: icon {{ "menu/stealth", premiumButtonBg1 }};
+settingsStoriesIconViews: icon {{ "menu/show_in_chat", premiumButtonBg1 }};
+settingsStoriesIconExpiration: icon {{ "settings/premium/timer", premiumButtonBg1 }};
+settingsStoriesIconDownload: icon {{ "menu/download", premiumButtonBg1 }};
+settingsStoriesIconCaption: icon {{ "settings/premium/stories_caption", premiumButtonBg1 }};
+settingsStoriesIconLinks: icon {{ "menu/links_profile", premiumButtonBg1 }};
+
+settingsBusinessIconLocation: icon {{ "settings/premium/business/business_location", settingsIconFg }};
+settingsBusinessIconHours: icon {{ "settings/premium/business/business_hours", settingsIconFg }};
+settingsBusinessIconReplies: icon {{ "settings/premium/business/business_quick", settingsIconFg }};
+settingsBusinessIconGreeting: icon {{ "settings/premium/status", settingsIconFg }};
+settingsBusinessIconAway: icon {{ "settings/premium/business/business_away", settingsIconFg }};
+settingsBusinessIconChatbots: icon {{ "settings/premium/business/business_chatbots", settingsIconFg }};
+settingsBusinessIconChatIntro: icon {{ "settings/premium/business/business_intro", settingsIconFg }};
+settingsBusinessIconChatLinks: icon {{ "settings/premium/business/business_links", settingsIconFg }};
+
+settingsBusinessPromoLocation: icon {{ "settings/premium/promo/business_location", premiumButtonBg1 }};
+settingsBusinessPromoHours: icon {{ "settings/premium/promo/business_hours", premiumButtonBg1 }};
+settingsBusinessPromoReplies: icon {{ "settings/premium/promo/business_quickreply", premiumButtonBg1 }};
+settingsBusinessPromoGreeting: icon {{ "menu/welcome_message-24x24", premiumButtonBg1 }};
+settingsBusinessPromoAway: icon {{ "settings/premium/promo/business_away", premiumButtonBg1 }};
+settingsBusinessPromoChatbots: icon {{ "settings/premium/promo/business_chatbot", premiumButtonBg1 }};
+settingsBusinessPromoChatIntro: icon {{ "settings/premium/promo/business_intro", premiumButtonBg1 }};
+settingsBusinessPromoChatLinks: icon {{ "settings/premium/promo/business_chatlink", premiumButtonBg1 }};
+
+settingsStarRefEarnStars: icon {{ "settings/premium/business/earn_stars", settingsIconFg }};
+
+settingsPremiumNewBadge: FlatLabel(defaultFlatLabel) {
+	style: TextStyle(semiboldTextStyle) {
+		font: font(10px semibold);
+	}
+	textFg: windowFgActive;
+}
+settingsPremiumNewBadgePosition: point(4px, 1px);
+settingsPremiumNewBadgePadding: margins(4px, 1px, 4px, 1px);
+
+settingsTTLChatsOff: icon {{ "settings/ttl/autodelete_off", windowSubTextFg }};
+settingsTTLChatsOn: icon {{ "settings/ttl/autodelete_on", windowActiveTextFg }};
+
+settingsIconAdd: icon {{ "settings/add", windowFgActive }};
+settingsIconRemove: icon {{ "settings/remove", windowFgActive }};
+settingsFolderShareIcon: icon {{ "settings/folder_links", lightButtonFg }};
+
+settingsCheckbox: Checkbox(defaultBoxCheckbox) {
+	textPosition: point(15px, 1px);
+}
+settingsCheckboxPadding: margins(22px, 10px, 10px, 10px);
+settingsLink: boxLinkButton;
+settingsCheckboxesSkip: 12px;
+
+settingsNavigationMargin: 60px;
+settingsNavigationBandSkip: 4px;
+
+settingsSendType: settingsCheckbox;
+settingsSendTypePadding: margins(22px, 5px, 10px, 5px);
+settingsSendTypeSkip: 5px;
+
+settingsBackgroundThumb: 76px;
+settingsThumbSkip: 16px;
+settingsBackgroundPadding: margins(22px, 11px, 10px, 12px);
+settingsTileSkip: 15px;
+settingsFromGalleryTop: 2px;
+settingsFromFileTop: 14px;
+settingsPrivacyOption: Checkbox(settingsCheckbox) {
+	textPosition: point(13px, 1px);
+}
+settingsPrivacySecurityPadding: 12px;
+settingsPrivacySkip: 14px;
+settingsPrivacySkipTop: 4px;
+settingsPrivacyPremium: icon{{ "profile_premium", premiumButtonFg }};
+
+settingsCloudPasswordIconSize: 100px;
+
+settingLocalPasscodeInputField: InputField(defaultInputField) {
+	width: 256px;
+}
+settingLocalPasscodeDescription: FlatLabel(changePhoneDescription) {
+	minWidth: 256px;
+}
+settingLocalPasscodeError: FlatLabel(changePhoneError) {
+	minWidth: 256px;
+}
+settingLocalPasscodeDescriptionBottomSkip: 15px;
+settingLocalPasscodeIconPadding: margins(0px, 19px, 0px, 5px);
+settingLocalPasscodeButtonPadding: margins(0px, 19px, 0px, 35px);
+settingLocalPasscodeMeterPadding: margins(0px, 8px, 0px, 0px);
+
+settingsInfoPhotoHeight: 162px;
+settingsInfoPhotoSize: 100px;
+settingsInfoPhoto: UserpicButton(defaultUserpicButton) {
+	size: size(settingsInfoPhotoSize, settingsInfoPhotoSize);
+	photoSize: settingsInfoPhotoSize;
+}
+settingsInfoPhotoTop: 2px;
+settingsInfoPhotoSkip: 7px;
+settingsInfoNameSkip: -1px;
+settingsInfoUploadLeft: 6px;
+settingsInfoPeerBadge: InfoPeerBadge {
+	verified: icon {
+		{ "dialogs/dialogs_verified_star", dialogsVerifiedIconBg },
+		{ "dialogs/dialogs_verified_check", dialogsVerifiedIconFg },
+	};
+	premium: icon {{ "dialogs/dialogs_premium", dialogsVerifiedIconBg }};
+	premiumFg: dialogsVerifiedIconBg;
+	sizeTag: 0; // Normal
+}
+settingsCoverBadge: InfoPeerBadge(infoPeerBadge) {
+	position: point(4px, 2px);
+}
+
+settingsBio: InputField(defaultInputField) {
+	textBg: transparent;
+	textMargins: margins(0px, 7px, 0px, 13px);
+
+	placeholderFg: placeholderFg;
+	placeholderFgActive: placeholderFgActive;
+	placeholderFgError: placeholderFgActive;
+	placeholderMargins: margins(2px, 0px, 2px, 0px);
+	placeholderScale: 0.;
+	placeholderFont: normalFont;
+
+	border: 0px;
+	borderActive: 0px;
+
+	heightMin: 32px;
+}
+
+settingsBioMargins: margins(22px, 6px, 22px, 4px);
+settingsBioHighlightMargin: margins(-22px, 0px, -22px, 0px);
+settingsBioCountdown: FlatLabel(defaultFlatLabel) {
+	style: boxTextStyle;
+	textFg: windowSubTextFg;
+}
+
+settingsCoverName: FlatLabel(defaultFlatLabel) {
+	maxHeight: 24px;
+	style: TextStyle(defaultTextStyle) {
+		font: font(17px semibold);
+	}
+}
+settingsCoverStatus: FlatLabel(defaultFlatLabel) {
+	textFg: windowSubTextFg;
+}
+
+settingsThemesTopSkip: 10px;
+settingsThemesBottomSkip: 8px;
+settingsTheme: Checkbox(defaultCheckbox) {
+	textFg: windowSubTextFg;
+	textFgActive: windowActiveTextFg;
+
+	width: 80px;
+	margin: margins(0px, 0px, 0px, 0px);
+
+	textPosition: point(0px, 99px);
+	checkPosition: point(0px, 0px);
+
+	style: defaultTextStyle;
+
+	disabledOpacity: 0.5;
+}
+
+settingsThemePreviewSize: size(80px, 92px);
+settingsThemeBubbleSize: size(40px, 14px);
+settingsThemeBubbleRadius: 2px;
+settingsThemeBubblePosition: point(6px, 8px);
+settingsThemeBubbleSkip: 6px;
+settingsThemeRadioBottom: 12px;
+settingsThemeOutlineWidth: 2px;
+settingsThemeMinSkip: 4px;
+
+settingsThemeNotSupportedBg: windowBgOver;
+settingsThemeNotSupportedIcon: icon {{ "theme_preview", menuIconFg }};
+
+chatThemeTitlePadding: margins(22px, 13px, 22px, 9px);
+chatThemePreviewSize: size(80px, 108px);
+chatThemeBubbleSize: size(48px, 22px);
+chatThemeBubbleRadius: 10px;
+chatThemeBubblePosition: point(6px, 12px);
+chatThemeBubbleSkip: 6px;
+chatThemeEntrySkip: 10px;
+chatThemeEntryMargin: margins(16px, 10px, 16px, 8px);
+chatThemeEmptyPreviewTop: 16px;
+chatThemeEmojiBottom: 12px;
+chatThemeButtonMargin: margins(10px, 0px, 10px, 8px);
+chatThemeGiftTaken: icon {{ "mediaview/mini_repost", msgFileInBg }};
+
+autoDownloadLimitButton: SettingsButton(settingsButtonNoIcon) {
+	padding: margins(22px, 10px, 22px, 0px);
+}
+settingsLevelMeterPadding: margins(22px, 10px, 20px, 10px);
+
+settingsForwardPrivacyPadding: 10px;
+settingsForwardPrivacyArrowSkip: 32px;
+settingsForwardPrivacyArrowSize: 7px;
+settingsForwardPrivacyTooltipPadding: margins(12px, 7px, 12px, 7px);
+
+settingsAccentColorSize: 24px;
+settingsAccentColorSkip: 4px;
+settingsAccentColorLine: 3px;
+
+settingsFilterDividerLabel: FlatLabel(boxDividerLabel) {
+	minWidth: 200px;
+	maxHeight: 0px;
+	align: align(top);
+}
+settingsFilterDividerLabelPadding: margins(0px, 16px, 0px, 22px);
+settingsFilterIconSize: 74px;
+settingsFilterIconPadding: margins(0px, 17px, 0px, 5px);
+
+settingsFilterTagPreviewSkip: 14px;
+
+settingsFilterAddRecommended: RoundButton(defaultActiveButton) {
+	width: -32px;
+	height: 26px;
+	textTop: 4px;
+}
+
+settingsDeviceName: InputField(defaultInputField) {
+	textBg: transparent;
+	textMargins: margins(1px, 3px, 1px, 4px);
+
+	placeholderFg: placeholderFg;
+	placeholderFgActive: placeholderFgActive;
+	placeholderFgError: placeholderFgActive;
+	placeholderMargins: margins(1px, 0px, 1px, 0px);
+	placeholderScale: 0.;
+	placeholderFont: normalFont;
+
+	heightMin: 29px;
+}
+
+dictionariesSectionButton: SettingsButton(settingsUpdateToggle) {
+	style: TextStyle(defaultTextStyle) {
+		font: font(14px semibold);
+	}
+}
+
+sessionSubtitleSkip: 14px;
+sessionInfoFg: windowSubTextFg;
+sessionTerminateTop: 8px;
+sessionTerminateSkip: 11px;
+sessionTerminate: IconButton {
+	width: 34px;
+	height: 34px;
+
+	icon: smallCloseIcon;
+	iconOver: smallCloseIconOver;
+	iconPosition: point(12px, 12px);
+}
+sessionIconiPhone: icon{{ "settings/devices/device_phone_ios", historyPeerUserpicFg }};
+sessionIconAndroid: icon{{ "settings/devices/device_phone_android", historyPeerUserpicFg }};
+sessionBigCoverPadding: margins(0px, 18px, 0px, 7px);
+sessionBigName: FlatLabel(defaultFlatLabel) {
+	textFg: boxTitleFg;
+	maxHeight: 29px;
+	style: TextStyle(defaultTextStyle) {
+		font: font(20px semibold);
+	}
+	align: align(top);
+}
+sessionDateLabel: FlatLabel(defaultFlatLabel) {
+	textFg: windowSubTextFg;
+	align: align(top);
+	maxHeight: 20px;
+}
+sessionDateSkip: 19px;
+sessionValuePadding: margins(37px, 5px, 0px, 0px);
+sessionValueSkip: 8px;
+
+sessionListItem: PeerListItem(defaultPeerListItem) {
+	button: OutlineButton(defaultPeerListButton) {
+		font: normalFont;
+		padding: margins(11px, 5px, 11px, 5px);
+	}
+	height: 84px;
+	photoPosition: point(21px, 10px);
+	nameStyle: TextStyle(defaultTextStyle) {
+		font: msgNameFont;
+	}
+	namePosition: point(78px, 11px);
+	statusPosition: point(78px, 32px);
+	photoSize: 42px;
+	statusFg: boxTextFg;
+	statusFgOver: boxTextFg;
+}
+sessionList: PeerList(defaultPeerList) {
+	item: sessionListItem;
+	padding: margins(0px, 4px, 0px, 0px);
+}
+websiteListItem: PeerListItem(sessionListItem) {
+	height: 72px;
+	photoPosition: point(18px, 10px);
+	namePosition: point(64px, 6px);
+	statusPosition: point(64px, 26px);
+	photoSize: 32px;
+}
+websiteList: PeerList(sessionList) {
+	item: websiteListItem;
+}
+websiteLocationTop: 46px;
+websiteBigUserpic: UserpicButton(defaultUserpicButton) {
+	size: size(70px, 70px);
+	photoSize: 70px;
+}
+
+settingsPhotoLeft: 22px;
+settingsPhotoTop: 8px;
+settingsPhotoBottom: 16px;
+settingsPhotoHighlightMargin: margins(-4px, -4px, -4px, -4px);
+settingsNameLeft: 112px;
+settingsNameTop: 12px;
+settingsPhoneLeft: settingsNameLeft;
+settingsPhoneTop: 37px;
+settingsUsernameLeft: settingsNameLeft;
+settingsUsernameTop: 58px;
+settingsPeerToPeerSkip: 9px;
+
+settingsIconRadius: 6px;
+
+settingsReactionRightIcon: 20px;
+settingsReactionsIslandPadding: margins(12px, 12px, 12px, 4px);
+settingsReactionsFillerOpacity: 0.4;
+settingsReactionsFlyUp: 12px;
+settingsReactionsAboutLabel: FlatLabel(defaultFlatLabel) {
+	textFg: windowSubTextFg;
+	align: align(center);
+	minWidth: 240px;
+}
+settingsReactionsAboutPadding: margins(22px, 9px, 22px, 2px);
+reactionsSettingsBox: Box(defaultBox) {
+	shadowIgnoreTopSkip: true;
+}
+
+notifyPreviewMargins: margins(40px, 20px, 40px, 58px);
+notifyPreviewUserpicSize: 36px;
+notifyPreviewUserpicPosition: point(14px, 11px);
+notifyPreviewTitlePosition: point(64px, 9px);
+notifyPreviewTextPosition: point(64px, 30px);
+notifyPreviewChecksSkip: 12px;
+notifyPreviewBottomSkip: 9px;
+
+settingsPremiumButtonPadding: margins(11px, 11px, 11px, 3px);
+settingsPremiumTopBarBackIcon: icon {{ "info/info_back", premiumButtonFg }};
+settingsPremiumTopBarBackIconOver: icon {{ "info/info_back", premiumButtonFg }};
+settingsPremiumTopBarBack: IconButton(infoTopBarBack) {
+	icon: settingsPremiumTopBarBackIcon;
+	iconOver: settingsPremiumTopBarBackIconOver;
+	ripple: RippleAnimation(defaultRippleAnimation) {
+		color: callMuteRipple;
+	}
+}
+settingsPremiumLayerTopBarBack: IconButton(infoLayerTopBarBack) {
+	icon: settingsPremiumTopBarBackIcon;
+	iconOver: settingsPremiumTopBarBackIconOver;
+	ripple: RippleAnimation(defaultRippleAnimation) {
+		color: callMuteRipple;
+	}
+}
+settingsPremiumTopBarClose: IconButton(infoTopBarClose) {
+	icon: icon {{ "info/info_close", premiumButtonFg }};
+	iconOver: icon {{ "info/info_close", premiumButtonFg }};
+	ripple: RippleAnimation(defaultRippleAnimation) {
+		color: callMuteRipple;
+	}
+}
+settingsPremiumMoveLeft: IconButton(settingsPremiumLayerTopBarBack) {
+	width: 52px;
+	height: 56px;
+	iconPosition: point(-1px, -1px);
+}
+settingsPremiumMoveRightIcon: icon {{ "info/info_back-flip_horizontal", premiumButtonFg }};
+settingsPremiumMoveRightIconOver: icon {{ "info/info_back-flip_horizontal", premiumButtonFg }};
+settingsPremiumMoveRight: IconButton(settingsPremiumMoveLeft) {
+	icon: settingsPremiumMoveRightIcon;
+	iconOver: settingsPremiumMoveRightIconOver;
+}
+settingsPremiumRowTitlePadding: margins(59px, 5px, 46px, 1px);
+settingsPremiumRowAboutPadding: margins(59px, 0px, 46px, 6px);
+settingsPremiumPreviewTitlePadding: margins(24px, 13px, 24px, 3px);
+settingsPremiumPreviewAboutPadding: margins(24px, 0px, 24px, 11px);
+settingsPremiumPreviewLinePadding: margins(18px, 0px, 18px, 8px);
+settingsPremiumPreviewIconTitlePadding: margins(62px, 13px, 24px, 1px);
+settingsPremiumPreviewIconAboutPadding: margins(62px, 0px, 24px, 0px);
+settingsPremiumPreviewIconPosition: point(20px, 7px);
+
+settingsPremiumArrowShift: point(-5px, -1px);
+settingsPremiumArrow: icon{{ "settings/premium/arrow", menuIconFg }};
+settingsPremiumArrowOver: icon{{ "settings/premium/arrow", menuIconFgOver }};
+
+settingsPremiumOptionsPadding: margins(0px, 9px, 0px, 2px);
+settingsPremiumTopHeight: 202px;
+settingsPremiumUserTitle: FlatLabel(boxTitle) {
+	minWidth: 300px;
+	maxHeight: 0px;
+	align: align(top);
+}
+
+settingsBlockedListSubtitleAddPadding: margins(0px, 1px, 0px, -4px);
+settingsBlockedListIconPadding: margins(0px, 24px, 0px, 5px);
+settingsBlockedList: PeerList(peerListBox) {
+	padding: margins(0px, 0px, 0px, membersMarginBottom);
+}
+settingsBlockedHeightMin: 240px;
+
+settingsNotificationType: SettingsButton(settingsButton) {
+	height: 40px;
+	padding: margins(60px, 4px, 22px, 4px);
+}
+settingsNotificationTypeDetails: FlatLabel(defaultFlatLabel) {
+	textFg: windowSubTextFg;
+}
+
+settingsSearchResult: SettingsButton(settingsButton) {
+	height: 40px;
+	padding: margins(60px, 4px, 22px, 4px);
+}
+settingsSearchResultNoIcon: SettingsButton(settingsSearchResult) {
+	padding: margins(22px, 4px, 22px, 4px);
+}
+settingsSearchResultDetails: FlatLabel(settingsNotificationTypeDetails) {
+}
+settingsSearchNoResults: FlatLabel(defaultFlatLabel) {
+	textFg: windowSubTextFg;
+	align: align(center);
+}
+settingsSearchNoResultsPadding: margins(22px, 32px, 22px, 32px);
+
+powerSavingButton: SettingsButton(settingsButton) {
+	style: boxTextStyle;
+	padding: margins(57px, 8px, 22px, 8px);
+	iconLeft: 20px;
+}
+powerSavingButtonNoIcon: SettingsButton(powerSavingButton) {
+	padding: margins(22px, 8px, 22px, 8px);
+}
+powerSavingSubtitlePadding: margins(0px, 4px, 0px, -2px);
+
+filterInviteBox: Box(defaultBox) {
+	buttonPadding: margins(10px, 9px, 10px, 9px);
+	buttonHeight: 42px;
+	button: RoundButton(defaultActiveButton) {
+		height: 42px;
+		textTop: 12px;
+		style: semiboldTextStyle;
+	}
+}
+filterLinkDividerLabelPadding: margins(0px, 10px, 0px, 17px);
+filterLinkAboutTextStyle: TextStyle(defaultTextStyle) {
+	font: font(12px);
+	lineHeight: 17px;
+}
+filterLinkSubsectionTitlePadding: margins(0px, 5px, 0px, -4px);
+filterLinkChatsList: PeerList(peerListBox) {
+	padding: margins(0px, 0px, 0px, membersMarginBottom);
+}
+
+settingsColorSampleCutout: 3px;
+settingsColorProfileSampleShift: 5px;
+settingsColorSampleSize: 20px;
+settingsColorSampleCenter: 6px;
+settingsColorSampleCenterRadius: 2px;
+settingsColorSamplePadding: margins(8px, 2px, 8px, 2px);
+settingsColorSampleSkip: 6px;
+settingsColorButton: SettingsButton(settingsButton) {
+	padding: margins(60px, 10px, 48px, 10px);
+}
+settingsColorRadioMargin: 17px;
+settingsColorRadioSkip: 13px;
+settingsColorRadioStroke: 2px;
+settingsLevelBadgeLock: IconEmoji{
+	icon: icon {{ "chat/mini_lock", premiumButtonFg }};
+	padding: margins(0px, 4px, 0px, 0px);
+	useIconColor: true;
+}
+
+messagePrivacyTopSkip: 8px;
+messagePrivacyRadioSkip: 6px;
+messagePrivacyBottomSkip: 10px;
+messagePrivacyCheck: Checkbox(settingsPrivacyOption) {
+	textPosition: point(13px, 1px);
+}
+messagePrivacySubscribe: SettingsButton(settingsButtonLight) {
+	padding: margins(56px, 10px, 22px, 8px);
+	iconLeft: 20px;
+}
+messagePrivacyLock: icon {{ "info/info_rights_lock", checkboxFg }};
+
+peerAppearanceButton: SettingsButton(settingsButtonLight) {
+	padding: margins(60px, 8px, 22px, 8px);
+	iconLeft: 20px;
+}
+peerAppearanceCoverLabelMargin: margins(22px, 0px, 22px, 17px);
+peerAppearanceIconPadding: margins(0px, 15px, 0px, 5px);
+peerAppearanceDividerTextMargin: margins(22px, 8px, 22px, 11px);
+
+settingsChatbotsUsername: InputField(defaultMultiSelectSearchField) {
+}
+settingsChatbotsAccess: Checkbox(defaultCheckbox) {
+	textPosition: point(18px, 2px);
+}
+settingsLocationAddress: InputField(defaultMultiSelectSearchField) {
+}
+settingsChatbotsUsernameMargins: margins(20px, 0px, 20px, 8px);
+settingsChatbotsAccessMargins: margins(22px, 5px, 22px, 9px);
+settingsChatbotsAccessSkip: 4px;
+settingsChatbotsBottomTextMargin: margins(22px, 8px, 22px, 3px);
+settingsChatbotsAdd: SettingsButton(settingsButton) {
+	iconLeft: 22px;
+}
+settingsChatbotsRemove: SettingsButton(settingsAttentionButtonWithIcon, settingsChatbotsAdd) {
+	iconLeft: 16px;
+}
+settingsChatbotsRemoveIcon: infoIconDeleteRed;
+settingsWorkingHoursWeek: SettingsButton(settingsButtonNoIcon) {
+	height: 40px;
+	padding: margins(22px, 4px, 22px, 4px);
+}
+settingsWorkingHoursDetails: settingsNotificationTypeDetails;
+settingsWorkingHoursPicker: 200px;
+settingsWorkingHoursPickerItemHeight: 40px;
+
+settingsAwaySchedulePadding: margins(0px, 8px, 0px, 8px);
+
+settingsAddReplyLabel: FlatLabel(defaultFlatLabel) {
+	minWidth: 256px;
+}
+settingsAddReplyField: InputField(defaultInputField) {
+	textBg: transparent;
+	textMargins: margins(0px, 10px, 32px, 2px);
+
+	placeholderFg: placeholderFg;
+	placeholderFgActive: placeholderFgActive;
+	placeholderFgError: placeholderFgActive;
+	placeholderMargins: margins(2px, 0px, 2px, 0px);
+	placeholderScale: 0.;
+
+	heightMin: 36px;
+}
+settingsChatbotsNotFound: FlatLabel(defaultFlatLabel) {
+	textFg: windowSubTextFg;
+	align: align(top);
+}
+settingsChatbotsAddButton: RoundButton(defaultActiveButton) {
+	width: -16px;
+	height: 26px;
+	textTop: 4px;
+}
+settingsChatbotsAddMargin: 14px;
+
+settingsChatIntroField: InputField(defaultMultiSelectSearchField) {
+	textMargins: margins(2px, 0px, 32px, 0px);
+}
+settingsChatIntroFieldMargins: margins(20px, 15px, 20px, 8px);
+
+settingsChatLinkEmojiTop: 2px;
+settingsChatLinkField: InputField(defaultInputField) {
+	textBg: transparent;
+	textMargins: margins(2px, 8px, 2px, 8px);
+
+	placeholderFg: placeholderFg;
+	placeholderFgActive: placeholderFgActive;
+	placeholderFgError: placeholderFgActive;
+	placeholderMargins: margins(0px, 0px, 0px, 0px);
+	placeholderScale: 0.;
+	placeholderFont: normalFont;
+
+	border: 0px;
+	borderActive: 0px;
+
+	heightMin: 32px;
+
+	style: defaultTextStyle;
+}
+
+settingsQuickDialogActionsTriggerFont: font(11px);
+
+settingsGiftIconEmoji: IconEmoji {
+	icon: icon{{ "settings/mini_gift", windowFg }};
+	padding: margins(1px, 2px, 1px, 0px);
+}
+
+settingsCreditsButton: SettingsButton(settingsButton) {
+	padding: margins(62px, 8px, 22px, 8px);
+}
+settingsButtonIconGift: icon {{ "settings/gift", menuIconColor }};
+settingsButtonIconEarn: icon {{ "settings/earn", menuIconColor }};
+
+settingsIconPasskeys: icon {{ "menu/permissions", windowBgActive }};
+settingsIconPasskeysAboutIcon1: icon {{ "menu/permissions", boxTextFg }};
+settingsIconPasskeysAboutIcon2: icon {{ "menu/passcode_winhello", boxTextFg }};
+settingsIconPasskeysAboutIcon3: icon {{ "menu/lock", boxTextFg }};
+passkeyCableBox: Box(defaultBox) {
+	buttonPadding: margins(22px, 10px, 22px, 12px);
+}
+passkeyCableHintLabel: FlatLabel(boxDividerLabel) {
+	align: align(top);
+}
+passkeyCableQrCenter: size(64px, 64px);
+passkeyCableQrSize: 260px;
+
+settingsAgeVerifyBox: Box(filterInviteBox) {
+	buttonPadding: margins(24px, 24px, 24px, 24px);
+}
+settingsAgeVerifyText: FlatLabel(defaultFlatLabel) {
+	minWidth: 200px;
+	align: align(top);
+}
+settingsAgeVerifyMargin: margins(0px, 6px, 0px, 6px);
+settingsAgeVerifyTitle: FlatLabel(boxTitle) {
+	align: align(top);
+}
+settingsAgeVerifyIcon: icon {{ "settings/filled_verify_age-48x48", windowFgActive }};
+settingsAgeVerifyIconPadding: margins(16px, 16px, 16px, 16px);
+settingsAgeVerifyIconMargin: margins(0px, 24px, 0px, 14px);
+
+DetailedSettingsButtonStyle {
+	button: SettingsButton;
+	description: FlatLabel;
+	iconRadius: pixels;
+	iconPadding: pixels;
+	iconForegroundPadding: pixels;
+	descriptionTopSkip: pixels;
+	descriptionBottomSkip: pixels;
+	descriptionRightSkip: pixels;
+}
+
+detailedSettingsButtonStyle: DetailedSettingsButtonStyle {
+	button: SettingsButton(settingsButtonNoIconLocked) {
+		style: defaultTextStyle;
+		textBg: transparent;
+		textBgOver: transparent;
+		padding: margins(68px, 8px, 22px, 8px);
+		iconLeft: 17px;
+	}
+	description: FlatLabel(defaultFlatLabel) {
+		textFg: windowSubTextFg;
+	}
+	iconRadius: 10px;
+	iconPadding: 6px;
+	iconForegroundPadding: 3px;
+	descriptionTopSkip: 0px;
+	descriptionBottomSkip: 8px;
+	descriptionRightSkip: 4px;
+}
+
+settingsToastStarIcon: icon {{ "toast/star", toastFg }};
+
+exteraInstallWidth: 600px;
+exdInstallLeftWidth: 210px;
+exdInstallRightTop: 28px;
+exdInstallColumnsPadding: margins(0px, 0px, 8px, 0px);
+exdInstallColumnCardMargin: margins(0px, 0px, 8px, 10px);
+exdInstallSideName: FlatLabel(defaultFlatLabel) {
+	align: align(top);
+	minWidth: 100px;
+	textFg: windowBoldFg;
+	style: TextStyle(defaultTextStyle) {
+		font: font(20px semibold);
+	}
+}
+exdInstallSideVersion: FlatLabel(defaultFlatLabel) {
+	align: align(top);
+	minWidth: 100px;
+	textFg: windowSubTextFg;
+	style: TextStyle(defaultTextStyle) {
+		font: font(14px);
+	}
+}
+exdPortHeaderPadding: margins(22px, 24px, 22px, 4px);
+exdPortHeaderIcon: 64px;
+exdPortHeaderBadge: 24px;
+exdPortHeaderIconSkip: 16px;
+exdPortHeaderPillSkip: 8px;
+exdInstallActionsMargin: margins(0px, 12px, 0px, 0px);
+exdCardSettingsButton: SettingsButton(settingsButtonNoIcon) {
+	textBg: transparent;
+}
+exdPortHeaderTextTop: 2px;
+exdSideTitle: FlatLabel(defaultFlatLabel) {
+	minWidth: 100px;
+	textFg: windowBoldFg;
+	style: TextStyle(defaultTextStyle) {
+		font: font(20px semibold);
+	}
+}
+exdSideSubtitle: FlatLabel(defaultFlatLabel) {
+	minWidth: 100px;
+	textFg: windowSubTextFg;
+	style: TextStyle(defaultTextStyle) {
+		font: font(14px);
+	}
+}
+exdSideSubtitleSkip: 4px;
+exdUpdateHeaderPadding: margins(24px, 28px, 24px, 16px);
+exdUpdateLogoSize: 72px;
+exdUpdateLogoSkip: 18px;
+exdUpdateHeaderTextTop: 12px;
+exdUpdateCardRadius: 18px;
+exdUpdateCardMargin: margins(10px, 0px, 10px, 10px);
+exdUpdateCardPadding: margins(16px, 12px, 16px, 0px);
+exdUpdateCardTextPadding: margins(16px, 4px, 16px, 12px);
+exdUpdateCardSinglePadding: margins(16px, 12px, 16px, 12px);
+exdUpdateCardLinkPadding: margins(16px, 0px, 16px, 12px);
+exdUpdateCardTitle: FlatLabel(defaultFlatLabel) {
+	minWidth: 100px;
+	textFg: windowBoldFg;
+	style: semiboldTextStyle;
+}
+exdUpdateCardText: FlatLabel(defaultFlatLabel) {
+	minWidth: 100px;
+	textFg: windowSubTextFg;
+}
+exdUpdateNotes: FlatLabel(defaultFlatLabel) {
+	minWidth: 100px;
+	maxHeight: 320px;
+}
+exdUpdateProgressMargin: margins(10px, 0px, 10px, 10px);
+exdUpdateProgressHeight: 4px;
+exdUpdateBetaAboutPadding: margins(22px, 0px, 22px, 8px);
+exdUpdateButtonsPadding: margins(10px, 8px, 10px, 16px);
+exteraInstallBox: Box(defaultBox) {
+	buttonPadding: margins(0px, 0px, 0px, 0px);
+	buttonHeight: 0px;
+}
+exteraInstallIconDuration: 240;
+exteraInstallBadgeGlyph: 16px;
+exteraInstallIcon: 96px;
+exteraInstallIconRadius: 24px;
+exteraInstallIconPadding: margins(22px, 28px, 22px, 0px);
+exteraInstallBadge: 32px;
+exteraInstallBadgeStroke: 3px;
+exteraInstallName: FlatLabel(defaultFlatLabel) {
+	align: align(top);
+	minWidth: 320px;
+	textFg: windowBoldFg;
+	style: TextStyle(defaultTextStyle) {
+		font: font(22px semibold);
+	}
+}
+exteraInstallNamePadding: margins(22px, 12px, 22px, 0px);
+exteraBlockedTitle: FlatLabel(defaultFlatLabel) {
+	align: align(top);
+	minWidth: 320px;
+	textFg: attentionButtonFg;
+	style: TextStyle(defaultTextStyle) {
+		font: font(15px semibold);
+	}
+}
+exteraBlockedText: FlatLabel(defaultFlatLabel) {
+	align: align(top);
+	minWidth: 320px;
+	textFg: windowSubTextFg;
+}
+exteraInstallVersion: FlatLabel(defaultFlatLabel) {
+	align: align(top);
+	minWidth: 320px;
+	textFg: windowSubTextFg;
+	style: TextStyle(defaultTextStyle) {
+		font: font(14px);
+	}
+}
+exteraInstallVersionPadding: margins(22px, 6px, 22px, 0px);
+exteraInstallShield: icon {{ "menu/exd_warning-20x20", windowFg }};
+exteraInstallPuzzle: icon {{ "menu/exd_puzzle-20x20", windowFg }};
+exteraInstallTranslate: icon {{ "menu/translate", windowFg }};
+exteraInstallPillFont: font(14px semibold);
+exteraInstallPillHeight: 32px;
+exteraInstallPillPadding: margins(10px, 0px, 14px, 0px);
+exteraInstallPillSkip: 6px;
+exteraInstallPillMargin: margins(22px, 14px, 22px, 0px);
+exteraInstallCardMargin: margins(16px, 16px, 16px, 0px);
+exteraInstallCardPadding: margins(16px, 12px, 16px, 14px);
+exteraInstallCardRadius: 16px;
+exteraInstallDescription: FlatLabel(defaultFlatLabel) {
+	minWidth: 200px;
+	style: TextStyle(defaultTextStyle) {
+		font: font(14px);
+	}
+}
+exteraInstallButton: RoundButton(defaultActiveButton) {
+	height: 46px;
+	textTop: 14px;
+	radius: 23px;
+	style: semiboldTextStyle;
+}
+exteraInstallButtonMargin: margins(16px, 18px, 16px, 0px);
+exteraInstallCancel: RoundButton(defaultLightButton) {
+	height: 46px;
+	textTop: 14px;
+	radius: 23px;
+	style: semiboldTextStyle;
+}
+exteraInstallCancelMargin: margins(16px, 8px, 16px, 16px);
+menuIconExdPuzzle: icon {{ "menu/exd_puzzle", menuIconColor }};
+menuIconExdShield: icon {{ "menu/exd_shield_ok", menuIconColor }};
+menuIconExdCode: icon {{ "menu/exd_code", menuIconColor }};
+menuIconExdAi: icon {{ "menu/exd_ai", menuIconColor }};
+menuIconExdWarning: icon {{ "menu/exd_warning", menuIconColor }};
+menuIconExdTune: icon {{ "menu/exd_tune", menuIconColor }};
+menuIconExdDisable: icon {{ "menu/disable", menuIconColor }};
+exteraDescriptionLines: 5;
+exteraDescriptionMore: margins(16px, 0px, 16px, 12px);
+exteraTopActionSize: 36px;
+exteraTopActionsMargin: margins(0px, 14px, 16px, 0px);
+exteraTopActionTranslate: icon {{ "menu/translate", windowSubTextFg }};
+exteraTopActionCode: icon {{ "menu/exd_code", windowSubTextFg }};
+exteraTopActionReport: icon {{ "menu/report", windowSubTextFg }};
+exteraThreatTile: 44px;
+exteraThreatTileRadius: 12px;
+exteraThreatRowPadding: margins(14px, 12px, 14px, 12px);
+exteraThreatTextSkip: 14px;
+exteraThreatChipHeight: 34px;
+exteraThreatChipRadius: 10px;
+exteraThreatChipPadding: margins(10px, 0px, 12px, 0px);
+exteraThreatChipSkip: 6px;
+exteraThreatChipsGap: 8px;
+exteraThreatChipsPadding: margins(14px, 0px, 14px, 14px);
+exteraThreatChipFont: font(13px semibold);
+exteraThreatCodeMargin: margins(14px, 0px, 14px, 14px);
+exteraThreatCodePadding: margins(12px, 10px, 12px, 10px);
+exteraThreatCodeLineSkip: 4px;
+exteraThreatCodeNumber: 34px;
+exteraThreatTitle: FlatLabel(defaultFlatLabel) {
+	minWidth: 60px;
+	textFg: windowBoldFg;
+	style: TextStyle(defaultTextStyle) {
+		font: font(15px semibold);
+	}
+}
+exteraThreatAbout: FlatLabel(defaultFlatLabel) {
+	minWidth: 60px;
+	textFg: windowSubTextFg;
+	style: TextStyle(defaultTextStyle) {
+		font: font(13px);
+	}
+}
+exteraThreatSectionTitle: FlatLabel(defaultFlatLabel) {
+	textFg: windowBoldFg;
+	style: TextStyle(defaultTextStyle) {
+		font: font(15px semibold);
+	}
+}
+exteraThreatSectionPadding: margins(22px, 16px, 22px, 8px);
+exteraThreatAlert: icon {{ "menu/exd_alert-24x24", windowFg }};
+exteraThreatOk: icon {{ "menu/exd_shield_ok-24x24", windowFg }};
+exteraGuardLevelIcon: icon {{ "menu/exd_shield_ok-40x40", windowFg }};
+exteraIconsNoMd3StdFolder: icon {{ "menu/show_in_folder", windowFg }};
+exteraIconsNoMd3StdChats: icon {{ "menu/chats", windowFg }};
+exteraIconsNoMd3StdSend: icon {{ "menu/send", windowFg }};
+exteraIconsNoMd3MgFolder: icon {{ "mg/menu/show_in_folder", windowFg }};
+exteraIconsNoMd3MgChats: icon {{ "mg/menu/chats", windowFg }};
+exteraIconsNoMd3MgSend: icon {{ "mg/menu/send", windowFg }};
+exteraIconsCardHeight: 72px;
+exteraGuardLevelCircle: 72px;
+exteraThreatCode: icon {{ "menu/exd_code-24x24", windowFg }};
+exteraThreatGlobe: icon {{ "menu/exd_globe-24x24", windowFg }};
+exteraThreatFile: icon {{ "menu/exd_file-24x24", windowFg }};
+exteraThreatChat: icon {{ "menu/exd_chat-24x24", windowFg }};
+exteraThreatLink: icon {{ "menu/exd_link-24x24", windowFg }};
+exteraThreatTune: icon {{ "menu/exd_tune-24x24", windowFg }};
+exteraChipCode: icon {{ "menu/exd_code-18x18", windowFg }};
+exteraChipGlobe: icon {{ "menu/exd_globe-18x18", windowFg }};
+exteraChipFile: icon {{ "menu/exd_file-18x18", windowFg }};
+exteraChipChat: icon {{ "menu/exd_chat-18x18", windowFg }};
+exteraChipLink: icon {{ "menu/exd_link-18x18", windowFg }};
+exteraChipTune: icon {{ "menu/exd_tune-18x18", windowFg }};
+exteraThreatChevron: icon {{ "intro_country_dropdown", windowSubTextFg }};
+
+exteraEditedIconEmoji: IconEmoji {
+	icon: icon {{ "extera/msg_edited-11x11", windowFg }};
+	padding: margins(0px, 3px, 3px, 0px);
+}
+exteraDeletedIconEmoji: IconEmoji {
+	icon: icon {{ "extera/msg_deleted-11x11", windowFg }};
+	padding: margins(0px, 3px, 3px, 0px);
+}
+exteraDeletedCrossIconEmoji: IconEmoji {
+	icon: icon {{ "extera/msg_deleted_cross-11x11", windowFg }};
+	padding: margins(0px, 3px, 3px, 0px);
+}
+exteraDeletedEyeIconEmoji: IconEmoji {
+	icon: icon {{ "extera/msg_deleted_eye-11x11", windowFg }};
+	padding: margins(0px, 3px, 3px, 0px);
+}
+exteraForwardsIconEmoji: IconEmoji {
+	icon: icon {{ "extera/msg_forwards-13x13", windowFg }};
+	padding: margins(0px, 2px, 3px, 0px);
+}
+exteraStreamerBar: 10px;
+exteraStreamerPreviewHeight: 300px;
+exteraStreamerRadius: 14px;
+exteraStreamerPadding: 14px;
+exteraStreamerPhoto: 42px;
+exteraStreamerLineSkip: 6px;
+exteraPluginCardRadius: 16px;
+exteraPluginAction: IconButton(defaultIconButton) {
+	width: 44px;
+	height: 44px;
+	icon: icon {{ "menu/share", menuIconColor }};
+	iconOver: icon {{ "menu/share", menuIconColor }};
+	rippleAreaPosition: point(4px, 4px);
+	rippleAreaSize: 36px;
+	ripple: defaultRippleAnimationBgOver;
+}
+exteraPluginActionsPadding: margins(10px, 2px, 10px, 4px);
+exteraPluginCodeWidth: 560px;
+exteraPluginCode: FlatLabel(defaultFlatLabel) {
+	minWidth: 500px;
+	style: TextStyle(defaultTextStyle) {
+		font: font(12px);
+	}
+}
+exteraAppIconBoxWidth: 400px;
+exteraAppIconPreview: 112px;
+exteraAppIconPreviewPadding: margins(22px, 26px, 22px, 0px);
+exteraAppIconAuthor: FlatLabel(defaultFlatLabel) {
+	align: align(top);
+	minWidth: 320px;
+	textFg: windowSubTextFg;
+	style: TextStyle(defaultTextStyle) {
+		font: font(14px);
+	}
+}
+exteraAppIconGridPadding: margins(12px, 20px, 12px, 0px);
+exteraAppIconCellWidth: 88px;
+exteraAppIconCellHeight: 98px;
+exteraAppIconSize: 60px;
+exteraAppIconCaptionSkip: 6px;
+exteraAppIconCaptionFont: font(12px);
+exteraAiHeaderTitlePadding: margins(22px, 18px, 22px, 0px);
+exteraAiHeaderAboutPadding: margins(22px, 6px, 22px, 4px);
+exteraPluginNameButton: SettingsButton(settingsButtonNoIcon) {
+	textBg: transparent;
+	textBgOver: transparent;
+	ripple: emptyRippleAnimation;
+}
+exteraStreamerDateSkip: 64px;
+exteraStreamerToggleSkip: 14px;
+exteraStreamerSplit: 26px;
+
+exteraQuickHeight: 48px;
+exteraQuickPadding: 4px;
+exteraQuickButtonWidth: 48px;
+exteraQuickAboutPadding: margins(22px, 8px, 22px, 8px);
+
+exteraBadgeLogoSize: 96px;
+exteraBadgeLogoPadding: margins(0px, 28px, 0px, 16px);
+exteraBadgeTitle: FlatLabel(defaultFlatLabel) {
+	style: TextStyle(defaultTextStyle) {
+		font: font(20px semibold);
+	}
+	align: align(top);
+}
+exteraBadgeTitlePadding: margins(24px, 0px, 24px, 8px);
+exdBadgeInfoPadding: margins(24px, 28px, 24px, 8px);
+exdBadgeInfoTitle: FlatLabel(defaultFlatLabel) {
+	style: TextStyle(defaultTextStyle) {
+		font: font(20px semibold);
+	}
+}
+exdBadgeInfoText: FlatLabel(defaultFlatLabel) {
+	minWidth: 100px;
+}
+exdBadgeInfoSkip: 6px;
+exdBadgeInfoLineSkip: 12px;
+exteraBadgeText: FlatLabel(defaultFlatLabel) {
+	minWidth: 100px;
+	align: align(top);
+}
+exteraBadgeTextPadding: margins(24px, 0px, 24px, 18px);
+exteraBadgeStepPadding: margins(24px, 0px, 24px, 14px);
+exteraBadgeStepLabelPadding: margins(42px, 0px, 0px, 2px);
+exteraBadgeStepTitle: FlatLabel(defaultFlatLabel) {
+	style: semiboldTextStyle;
+}
+exteraBadgeStepText: FlatLabel(defaultFlatLabel) {
+	minWidth: 100px;
+	textFg: windowSubTextFg;
+}
+exteraBadgePreviewHeight: 56px;
+exteraBadgePreviewPadding: margins(24px, 8px, 24px, 16px);
+exteraBadgePreviewUserpic: 36px;
+exteraBadgePreviewSkip: 8px;
+exteraBadgePreviewName: FlatLabel(defaultFlatLabel) {
+	style: semiboldTextStyle;
+	textFg: windowActiveTextFg;
+}
+exteraBadgePreviewText: FlatLabel(defaultFlatLabel) {
+	minWidth: 100px;
+}
+
+exteraSearchTitle: FlatLabel(defaultFlatLabel) {
+	minWidth: 64px;
+	textFg: windowBoldFg;
+	style: semiboldTextStyle;
+	maxHeight: 20px;
+}
+exteraSearchFieldPadding: margins(0px, 0px, 0px, 0px);
+exteraSourceText: FlatLabel(defaultFlatLabel) {
+	minWidth: 100px;
+	style: TextStyle(defaultTextStyle) {
+		font: font(12px);
+	}
+}
+exteraPlayerBox: Box(defaultBox) {
+	buttonPadding: margins(0px, 0px, 0px, 0px);
+	buttonHeight: 0px;
+}
+exteraCategoryGridPadding: margins(14px, 10px, 14px, 6px);
+exteraCategoryCardHeight: 72px;
+exteraCategoryCardSkip: 8px;
+exteraCategoryCardRadius: 12px;
+exteraCategoryCardPadding: 14px;
+exteraCategoryTileSize: 38px;
+exteraCategoryTileRadius: 10px;
+exteraCategoryTitleSkip: 12px;
+exteraCategoryAboutSkip: 2px;
+exteraCategoryAboutFont: font(12px);
+
+exteraWelcomeLogoSize: 96px;
+exteraWelcomeLogoPadding: margins(0px, 8px, 0px, 14px);
+exteraWelcomeTitle: FlatLabel(defaultFlatLabel) {
+	align: align(top);
+	minWidth: 100px;
+	textFg: windowBoldFg;
+	style: TextStyle(defaultTextStyle) {
+		font: font(20px semibold);
+	}
+}
+exteraWelcomeTitlePadding: margins(24px, 4px, 24px, 8px);
+exteraWelcomeText: FlatLabel(defaultFlatLabel) {
+	align: align(top);
+	minWidth: 100px;
+	textFg: windowSubTextFg;
+}
+exteraWelcomeTextPadding: margins(24px, 0px, 24px, 14px);
+
+exdPdfHeaderMargin: 12px;
+exdPdfHeaderHeight: 64px;
+exdPdfHeaderRadius: 22px;
+exdPdfInnerSkip: 10px;
+exdPdfTileSize: 40px;
+exdPdfTileRadius: 12px;
+exdPdfCloseSize: 44px;
+exdPdfButtonHeight: 40px;
+exdPdfButtonPadding: 16px;
+exdPdfButtonIconSkip: 8px;
+exdPdfPageRadius: 14px;
+exdPdfCounterHeight: 36px;
+exdPdfCounterPadding: 16px;
+exdPdfCounterSkip: 20px;
+exdPdfBox: Box(defaultBox) {
+	bg: windowBg;
+	buttonPadding: margins(0px, 0px, 0px, 12px);
+	buttonHeight: 0px;
+}
+exdPdfPageSkip: 12px;
+
+exteraCategoryHoverDuration: 140;

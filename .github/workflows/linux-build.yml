@@ -1,0 +1,164 @@
+name: Linux Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Optional existing GitHub release tag to attach MawGram-linux-x64.tar.gz to (only after the smoke test passed)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  build-linux:
+    name: Build Linux x86_64 (bundled Python 3.11)
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: ghcr.io/telegramdesktop/tdesktop/centos_env:latest
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h
+
+      - name: Checkout MawGram with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Pull official tdesktop Linux build container
+        run: docker pull "$IMAGE"
+
+      - name: Restore ccache
+        uses: actions/cache/restore@v4
+        with:
+          path: .ccache
+          key: linux-ccache-${{ github.run_id }}
+          restore-keys: |
+            linux-ccache-
+
+      - name: Cache compat tg_owt (020feec5)
+        id: cache-tg-owt
+        uses: actions/cache@v4
+        with:
+          path: .tg_owt_compat
+          key: tg_owt-020feec5c040fdae2cf752c2c2be62ddde7c236d
+
+      - name: Configure and compile MawGram (Release)
+        run: |
+          mkdir -p "$PWD/out" "$PWD/.ccache" "$PWD/.libs_dummy" "$PWD/.tg_owt_compat"
+          HOST_UID="$(id -u)"
+          HOST_GID="$(id -g)"
+          docker run --rm --user root \
+            -v "$PWD:/usr/src/tdesktop" \
+            -v "$PWD/.ccache:/var/cache/ccache" \
+            -v "$PWD/.libs_dummy:/usr/src/Libraries" \
+            -v "$PWD/.tg_owt_compat:/opt/tg_owt_compat" \
+            -e CONFIG=Release \
+            -e CCACHE_MAXSIZE=5G \
+            -e HOST_UID="$HOST_UID" \
+            -e HOST_GID="$HOST_GID" \
+            "$IMAGE" \
+            /bin/bash -lc '
+              set -euxo pipefail
+              if [ ! -f /usr/local/include/tg_owt/system_wrappers/include/field_trial.h ]; then
+                if [ ! -f /opt/tg_owt_compat/usr/local/include/tg_owt/system_wrappers/include/field_trial.h ]; then
+                  if ! pkg-config --exists libpipewire-0.3; then
+                    git clone -b 0.3.62 --depth=1 https://github.com/PipeWire/pipewire.git /tmp/pipewire
+                    meson setup /tmp/pipewire/build /tmp/pipewire \
+                      --buildtype=plain -Dtests=disabled -Dexamples=disabled -Dspa-plugins=disabled -Dsession-managers=
+                    meson compile -C /tmp/pipewire/build
+                    meson install -C /tmp/pipewire/build
+                    rm -rf /tmp/pipewire
+                  fi
+                  mkdir -p /tmp/tg_owt && cd /tmp/tg_owt
+                  git init
+                  git remote add origin https://github.com/desktop-app/tg_owt.git
+                  git fetch --depth=1 origin 020feec5c040fdae2cf752c2c2be62ddde7c236d
+                  git reset --hard FETCH_HEAD
+                  git submodule update --init --recursive --depth=1
+                  cmake -B build . -DTG_OWT_DLOPEN_PIPEWIRE=ON
+                  cmake --build build -j$(nproc)
+                  rm -rf /opt/tg_owt_compat/*
+                  DESTDIR=/opt/tg_owt_compat cmake --install build
+                  cd / && rm -rf /tmp/tg_owt
+                fi
+                rm -rf /usr/local/include/tg_owt /usr/local/lib/libtg_owt.a /usr/local/lib/cmake/tg_owt
+                cp -a /opt/tg_owt_compat/usr/local/. /usr/local/
+              fi
+              if [ ! -f /usr/local/lib/libada.a ] && [ ! -f /usr/local/lib64/libada.a ]; then
+                git clone -b v3.2.9 --depth=1 https://github.com/ada-url/ada.git /tmp/ada
+                cmake -B /tmp/ada/build /tmp/ada \
+                  -DADA_TESTING=OFF -DADA_TOOLS=OFF -DADA_INCLUDE_URL_PATTERN=OFF \
+                  -DBUILD_SHARED_LIBS=OFF -DCMAKE_INSTALL_PREFIX=/usr/local
+                cmake --build /tmp/ada/build -j$(nproc)
+                cmake --install /tmp/ada/build
+                rm -rf /tmp/ada
+              fi
+              # Guard Qt 6.10+ Wayland plugin rename (qwayland-generic + qwayland-egl -> qwayland)
+              sed -i "s|plugins/platforms/\${qt_lib_prefix}qwayland-generic|plugins/platforms/\${qt_lib_prefix}qwayland\n        plugins/platforms/\${qt_lib_prefix}qwayland-generic|g" /usr/src/tdesktop/cmake/external/qt/CMakeLists.txt
+              sed -i "s|\$<TARGET_OBJECTS:Qt\${QT_VERSION_MAJOR}::QWaylandEglPlatformIntegrationPlugin_init>|\$<\$<TARGET_EXISTS:Qt\${QT_VERSION_MAJOR}::QWaylandEglPlatformIntegrationPlugin_init>:\$<TARGET_OBJECTS:Qt\${QT_VERSION_MAJOR}::QWaylandEglPlatformIntegrationPlugin_init>>|g" /usr/src/tdesktop/cmake/external/qt/CMakeLists.txt
+              sed -i "s|list(APPEND qt_libs_list \"\${qt_loc}/\${lib}\${qt_lib_suffix}\")|if (EXISTS \"\${qt_loc}/\${lib}\${qt_lib_suffix}\")\n            list(APPEND qt_libs_list \"\${qt_loc}/\${lib}\${qt_lib_suffix}\")\n        endif()|g" /usr/src/tdesktop/cmake/external/qt/CMakeLists.txt
+              cd /usr/src/tdesktop/Telegram
+              ./configure.sh \
+                -DDESKTOP_APP_USE_PACKAGED=OFF \
+                -DTDESKTOP_API_TEST=ON \
+                -DDESKTOP_APP_DISABLE_CRASH_REPORTS=ON \
+                -DDESKTOP_APP_DISABLE_AUTOUPDATE=ON
+              cmake --build /usr/src/tdesktop/out --config Release --target Telegram -- -j$(nproc)
+              chown -R "$HOST_UID:$HOST_GID" /usr/src/tdesktop/out /var/cache/ccache || true
+            '
+
+      - name: Save ccache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .ccache
+          key: linux-ccache-${{ github.run_id }}
+
+      - name: Package MawGram-linux-x64.tar.gz (real libpython, RUNPATH, bundled deps)
+        run: |
+          docker run --rm --user root \
+            -v "$PWD:/usr/src/tdesktop" \
+            "$IMAGE" \
+            /bin/bash /usr/src/tdesktop/packaging/linux/package.sh
+          sudo chown -R "$(id -u):$(id -g)" out || true
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MawGram-linux-x64
+          path: out/MawGram-linux-x64.tar.gz
+          retention-days: 14
+          if-no-files-found: error
+
+  smoke-test:
+    name: Smoke test on clean Arch Linux
+    needs: build-linux
+    uses: ./.github/workflows/linux-smoke.yml
+    with:
+      artifact: MawGram-linux-x64
+
+  attach-to-release:
+    name: Attach to release
+    needs: smoke-test
+    if: ${{ inputs.release_tag != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download tested archive
+        uses: actions/download-artifact@v4
+        with:
+          name: MawGram-linux-x64
+          path: dist
+
+      - name: Upload to release (replaces an older asset with the same name)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_TAG: ${{ inputs.release_tag }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sha256sum dist/MawGram-linux-x64.tar.gz
+          gh release upload "$TARGET_TAG" dist/MawGram-linux-x64.tar.gz --clobber
