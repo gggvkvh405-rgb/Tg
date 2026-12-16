@@ -125,24 +125,28 @@ jobs:
             ${{ runner.OS }}-x64-libs-
 
       - name: ThirdParty and libraries.
+        shell: cmd
+        run: |
+          set PYTHONUNBUFFERED=1
+          set CARGO_INCREMENTAL=0
+          set LOG=%TBUILD%\prepare_log.txt
+          call %TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat skip-release silent > "%LOG%" 2>&1
+          set RC=%ERRORLEVEL%
+          if not "%RC%"=="0" ( echo prepare failed with code %RC% > "%TBUILD%\prepare_failed.txt" & exit /b %RC% )
+
+      - name: Prepare log summary.
+        if: always()
         shell: pwsh
         run: |
-          $env:CARGO_INCREMENTAL = '0'
           $log = Join-Path $env:TBUILD 'prepare_log.txt'
-          $bat = Join-Path $env:TBUILD "$env:REPO_NAME\Telegram\build\prepare\win.bat"
-          & $bat skip-release silent 2>&1 | Tee-Object -FilePath $log | Out-Null
-          $rc = $LASTEXITCODE
-          $tail = @(Get-Content $log -Tail 400 -ErrorAction SilentlyContinue)
-          $disk = (Get-PSDrive C).Free / 1GB
-          if ($rc -eq 0) {
-            ($tail | Select-Object -Last 60) + "`n(prepare OK, C: free $([math]::Round($disk,1)) GB)" |
-              Add-Content -Path $env:GITHUB_STEP_SUMMARY -Encoding utf8
-          } else {
-            $summary = @("## prepare.py failed (exit $rc)", '', '```', ($tail -join "`n"), '```', "C: free $([math]::Round($disk,1)) GB")
-            $summary | Add-Content -Path $env:GITHUB_STEP_SUMMARY -Encoding utf8
-            $errTail = ($tail | Select-Object -Last 60) -join "`n"
-            Write-Host "::error title=Prepare failed (exit $rc)::$errTail"
-            exit $rc
+          $failed = Test-Path (Join-Path $env:TBUILD 'prepare_failed.txt')
+          $tail = @(Get-Content $log -Tail 500 -ErrorAction SilentlyContinue)
+          $disk = [math]::Round((Get-PSDrive C).Free / 1GB, 1)
+          $lines = @($(if ($failed) { '## prepare.py FAILED' } else { '## prepare log (tail)' }), '', '```', ($tail | Select-Object -Last 300), '```', "C: free $disk GB")
+          $lines | Add-Content -Path $env:GITHUB_STEP_SUMMARY -Encoding utf8
+          if ($failed -and $tail.Count -gt 0) {
+            $errTail = ($tail | Select-Object -Last 80) -join "`n"
+            Write-Host "::error title=Prepare failed::$errTail"
           }
 
       - name: ThirdParty cache save.
