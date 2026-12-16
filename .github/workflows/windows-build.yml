@@ -124,6 +124,40 @@ jobs:
           restore-keys: |
             ${{ runner.OS }}-x64-libs-
 
+      - name: Ensure jom.
+        shell: pwsh
+        run: |
+          $jomDir = Join-Path $env:TBUILD 'ThirdParty\jom'
+          $jomExe = Join-Path $jomDir 'jom.exe'
+          if (Test-Path $jomExe) {
+            Write-Host "jom already present: $jomExe"
+          } else {
+            New-Item -ItemType Directory -Force -Path $jomDir | Out-Null
+            $zip = Join-Path $env:RUNNER_TEMP 'jom.zip'
+            $ok = $false
+            foreach ($url in @(
+              'https://master.qt.io/official_releases/jom/jom_1_1_3.zip',
+              'https://download.qt.io/official_releases/jom/jom_1_1_3.zip'
+            )) {
+              try {
+                Invoke-WebRequest $url -OutFile $zip -TimeoutSec 120
+                $ok = $true
+                break
+              } catch {
+                Write-Host "download failed: $url -- $($_.Exception.Message)"
+              }
+            }
+            if (-not $ok) { throw 'Could not download jom.zip' }
+            $tmp = Join-Path $env:RUNNER_TEMP 'jom-extract'
+            Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
+            Expand-Archive $zip -DestinationPath $tmp
+            $found = Get-ChildItem -Path $tmp -Recurse -Filter jom.exe | Select-Object -First 1
+            if (-not $found) { throw 'jom.exe not found inside jom.zip' }
+            Copy-Item $found.FullName -Destination $jomExe -Force
+            Write-Host "jom installed: $jomExe"
+          }
+          if (-not (Test-Path $jomExe)) { throw 'jom.exe still missing' }
+
       - name: ThirdParty and libraries.
         shell: cmd
         run: |

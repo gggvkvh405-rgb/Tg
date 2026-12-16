@@ -598,6 +598,8 @@ win:
     powershell -Command "iwr -OutFile ./jom.zip https://master.qt.io/official_releases/jom/jom_1_1_3.zip"
     powershell -Command "Expand-Archive ./jom.zip"
     del jom.zip
+    if not exist jom mkdir jom
+    if exist jom.exe move /Y jom.exe jom\jom.exe >nul
 """, 'ThirdParty')
 
 if not mac or 'build-stackwalk' in options:
