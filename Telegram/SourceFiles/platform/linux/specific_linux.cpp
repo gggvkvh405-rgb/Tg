@@ -713,7 +713,7 @@ QString ExecutablePathForShortcuts() {
 
 QString psAppDataPath() {
 	return QStandardPaths::writableLocation(
-		QStandardPaths::GenericDataLocation) + u"/MawGram/"_q;
+		QStandardPaths::GenericDataLocation) + u"/ByAzen/"_q;
 }
 
 void psDoCleanup() {

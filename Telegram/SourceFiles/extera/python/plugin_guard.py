@@ -1109,7 +1109,7 @@ def _collapse(source):
     for start, col, end, end_col, label in sorted(spans, reverse=True):
         head = lines[start - 1][:col]
         tail = lines[end - 1][end_col:]
-        lines[start - 1:end] = [head + '"<MawGram: ' + label + '>"' + tail]
+        lines[start - 1:end] = [head + '"<ByAzen: ' + label + '>"' + tail]
     return "\n".join(lines)
 
 
@@ -1118,11 +1118,11 @@ def preview(path):
     source, capabilities, decoded = deobfuscate(path)
     notes = []
     if decoded:
-        notes.append("# MawGram: the code was encrypted, %d decoded layers are shown below the original" % len(decoded["layers"]))
+        notes.append("# ByAzen: the code was encrypted, %d decoded layers are shown below the original" % len(decoded["layers"]))
     elif source != original:
-        notes.append("# MawGram: the code is encrypted and was decoded only partly, the rest cannot be checked")
+        notes.append("# ByAzen: the code is encrypted and was decoded only partly, the rest cannot be checked")
     elif capabilities.get("obfuscation"):
-        notes.append("# MawGram: the code is obfuscated and cannot be decoded")
+        notes.append("# ByAzen: the code is obfuscated and cannot be decoded")
     text = _collapse(source)
     if notes:
         text = "\n".join(notes) + "\n\n" + text

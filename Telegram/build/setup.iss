@@ -1,9 +1,9 @@
-#define MyAppShortName "MawGram"
-#define MyAppName "MawGram"
-#define MyAppPublisher "MawGram"
-#define MyAppURL "https://github.com/mawwki/MawGram"
-#define MyAppExeName "Telegram.exe"
-#define MyAppId "7D324782-E0D8-4A3C-BCF8-ECABD916542F"
+#define MyAppShortName "ByAzen"
+#define MyAppName "ByAzen"
+#define MyAppPublisher "ByAzen"
+#define MyAppURL "https://github.com/gggvkvh405-rgb/Tg"
+#define MyAppExeName "ByAzen.exe"
+#define MyAppId "7EBA38FE-831E-4AFB-97C4-D651511B567A"
 #define CurrentYear GetDateTimeString('yyyy','','')
 
 [Setup]
@@ -24,7 +24,7 @@ AllowNoIcons=yes
 OutputDir={#ReleasePath}
 SetupIconFile={#SourcePath}..\Resources\art\icon256.ico
 UninstallDisplayName={#MyAppName}
-UninstallDisplayIcon={app}\Telegram.exe
+UninstallDisplayIcon={app}\ByAzen.exe
 Compression=lzma
 SolidCompression=yes
 DisableStartupPrompt=yes
@@ -90,7 +90,7 @@ Name: "tgws"; Description: "{cm:TgWsProxy}"; GroupDescription: "{cm:Components}"
 Name: "ayu"; Description: "{cm:AyuFeatures}"; GroupDescription: "{cm:Components}"; Flags: unchecked
 
 [Files]
-Source: "{#ReleasePath}\Telegram.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#ReleasePath}\ByAzen.exe"; DestDir: "{app}"; Flags: ignoreversion
 #if FileExists(ReleasePath + "\\Updater.exe")
 Source: "{#ReleasePath}\Updater.exe"; DestDir: "{app}"; Flags: ignoreversion
 #endif

@@ -119,7 +119,7 @@ class Stub:
 
     def __fspath__(self):
         import tempfile
-        path = os.path.join(tempfile.gettempdir(), "mawgram_plugins")
+        path = os.path.join(tempfile.gettempdir(), "byazen_plugins")
         os.makedirs(path, exist_ok=True)
         return path
     __lt__ = __le__ = __gt__ = __ge__ = lambda self, other: False
@@ -284,7 +284,7 @@ def _plugin_files_dir(kind="files"):
         path = file_utils.get_plugin_dir(plugin_id) if plugin_id else None
     if not path:
         import tempfile
-        path = os.path.join(tempfile.gettempdir(), "mawgram_plugins")
+        path = os.path.join(tempfile.gettempdir(), "byazen_plugins")
         os.makedirs(path, exist_ok=True)
     return exd_java.File(path)
 

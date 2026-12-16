@@ -115,7 +115,7 @@ QImage Thumbnail(int index, Fn<void()> onReady) {
 	gThumbLoading.insert(index);
 	QNetworkRequest req(QUrl(ThumbUrl(index)));
 	req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
-	req.setHeader(QNetworkRequest::UserAgentHeader, u"Mozilla/5.0 MawGram/0.6.6"_q);
+	req.setHeader(QNetworkRequest::UserAgentHeader, u"Mozilla/5.0 ByAzen/0.6.6"_q);
 	const auto reply = Extera::SharedNetworkManager()->get(req);
 	QObject::connect(reply, &QNetworkReply::finished, reply, [=] {
 		gThumbLoading.erase(index);
@@ -176,7 +176,7 @@ void DownloadVideo(int index, Fn<void(QString)> onDone) {
 	QNetworkRequest req(QUrl(VideoUrl(index)));
 	req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
 	req.setTransferTimeout(60000);
-	req.setHeader(QNetworkRequest::UserAgentHeader, u"Mozilla/5.0 MawGram/0.6.9"_q);
+	req.setHeader(QNetworkRequest::UserAgentHeader, u"Mozilla/5.0 ByAzen/0.6.9"_q);
 	const auto reply = Extera::SharedNetworkManager()->get(req);
 
 	const auto drain = [=] {

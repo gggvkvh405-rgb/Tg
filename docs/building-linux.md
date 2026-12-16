@@ -1,6 +1,6 @@
-# Инструкция по сборке MawGram под Linux (x86_64)
+# Инструкция по сборке ByAzen под Linux (x86_64)
 
-MawGram — это нативный клиент Telegram с расширенными функциями (меню настроек, лента каналов, режим стримера, интеграция с Gemini и движок Python-плагинов).
+ByAzen — это нативный клиент Telegram с расширенными функциями (меню настроек, лента каналов, режим стримера, интеграция с Gemini и движок Python-плагинов).
 
 ---
 
@@ -102,19 +102,19 @@ git submodule update --init Telegram/lib_ui cmake
 
 - **Код хоста и вспомогательные скрипты Python:**
   - `<папка с бинарником>/python/extera/`
-  - или `~/.local/share/MawGram/python/extera/`
-  - или `/usr/share/MawGram/python/extera/`
+  - или `~/.local/share/ByAzen/python/extera/`
+  - или `/usr/share/ByAzen/python/extera/`
 - **Пользовательские плагины:**
-  - `~/.local/share/MawGram/tdata/plugins/` (файлы с расширением `.plugin`)
+  - `~/.local/share/ByAzen/tdata/plugins/` (файлы с расширением `.plugin`)
 - **Настройки плагинов:**
-  - `~/.local/share/MawGram/tdata/settings/`
+  - `~/.local/share/ByAzen/tdata/settings/`
 
 ---
 
 ## 6. Наложение патча на чистый исходный код
 
-Полный патч адаптации сохранен в файле [patches/mawgram_linux_port.patch](file:///home/rorka/Projects/MawGram/patches/mawgram_linux_port.patch).
+Полный патч адаптации сохранен в файле [patches/byazen_linux_port.patch](file:///home/rorka/Projects/ByAzen/patches/byazen_linux_port.patch).
 Для наложения на свежий репозиторий:
 ```bash
-git apply patches/mawgram_linux_port.patch
+git apply patches/byazen_linux_port.patch
 ```

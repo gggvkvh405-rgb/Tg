@@ -1,13 +1,13 @@
 /* ==========================================================================
-   MawGram — Authentic Dark MD3 Expressive + Liquid Glass Website
-   Built directly from MawGram's tonal surface engine (style_core.cpp) and
+   ByAzen — Authentic Dark MD3 Expressive + Liquid Glass Website
+   Built directly from ByAzen's tonal surface engine (style_core.cpp) and
    animated scalloped/organic shapes (maw_glass.cpp).
    Zero 1px borders: elevation is expressed purely via tonal surfaces & blur.
    ========================================================================== */
 
 :root {
   color-scheme: dark;
-  /* Default MD3E dark palette computed from MawGram seed #A6979C (Dusty Mauve) */
+  /* Default MD3E dark palette computed from ByAzen seed #A6979C (Dusty Mauve) */
   --md-surface: #1a1618;
   --md-surface-deep: #110e10;
   --md-surface-low: #231e20;
@@ -501,7 +501,7 @@ img { max-width: 100%; display: block; }
   box-shadow: 0 0 0 2.5px var(--md-surface-low), 0 0 0 4.5px var(--md-primary);
 }
 
-/* Rising Frameless MawGram Desktop Window */
+/* Rising Frameless ByAzen Desktop Window */
 .hero-window-wrap {
   position: relative;
   z-index: 2;
@@ -758,7 +758,7 @@ img { max-width: 100%; display: block; }
 }
 
 /* --------------------------------------------------------------------------
-   Compact Tonal Features Shell — REAL MawGram Client Elements (3 Zig-Zag Rows)
+   Compact Tonal Features Shell — REAL ByAzen Client Elements (3 Zig-Zag Rows)
    -------------------------------------------------------------------------- */
 .features-shell {
   position: relative;
@@ -931,7 +931,7 @@ img { max-width: 100%; display: block; }
   box-shadow: 0 0 0 2px var(--md-primary-container), var(--glass-specular);
 }
 
-/* Real MawGram SendButton::paintSend — Squircle morphing into circle on hover */
+/* Real ByAzen SendButton::paintSend — Squircle morphing into circle on hover */
 .maw-fab {
   width: 46px;
   height: 46px;

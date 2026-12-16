@@ -1,6 +1,6 @@
-# SDK плагинов MawGram
+# SDK плагинов ByAzen
 
-MawGram запускает плагины exteraGram на компьютере. Движок плагинов совместим с SDK exteraGram 1.4.6.2 (`_sdk_version.__version__`): плагин из каталога exteraGram устанавливается без изменений, а его функции работают в той мере, в которой у них есть аналог на ПК.
+ByAzen запускает плагины exteraGram на компьютере. Движок плагинов совместим с SDK exteraGram 1.4.6.2 (`_sdk_version.__version__`): плагин из каталога exteraGram устанавливается без изменений, а его функции работают в той мере, в которой у них есть аналог на ПК.
 
 Документ описывает, что поддерживается, как устроена защита и чем ПК отличается от Android.
 
@@ -52,7 +52,7 @@ MawGram запускает плагины exteraGram на компьютере. 
 | `com.exteragram.messenger.plugins` | `PyMethodHook`, `PyMethodReplacement`, `hooks.HookFilter` |
 | `org.telegram.tgnet` | `TLRPC`, `TLObject`, `ConnectionsManager`, `RequestDelegate` |
 
-`LocaleController.getInstance().getCurrentLocale().getLanguage()` и `Locale.getDefault()` возвращают язык интерфейса MawGram.
+`LocaleController.getInstance().getCurrentLocale().getLanguage()` и `Locale.getDefault()` возвращают язык интерфейса ByAzen.
 
 Классы Telegram, которые работают по-настоящему:
 
@@ -64,13 +64,13 @@ MawGram запускает плагины exteraGram на компьютере. 
 - `R.drawable.имя` и `R.string.имя` возвращают имя ресурса.
 - `FileLoader` возвращает пути в кэше плагина: файлы Telegram для плагинов не загружаются.
 
-Эмулированные классы находятся и через `find_class`, `jclass` и `Class.forName`, а не только через `import`. У них есть методы рефлексии (`getName`, `getDeclaredMethods`, `getDeclaredMethod`), поэтому плагин может передать такой метод в `hook_method`. `org.telegram.ui.ActionBar.AlertDialog.Builder` с `setMessage`, `setItems`, `setPositiveButton` и другими кнопками показывает настоящее окно MawGram, `LayoutHelper.createLinear` и `createFrame` задают размеры элементов.
+Эмулированные классы находятся и через `find_class`, `jclass` и `Class.forName`, а не только через `import`. У них есть методы рефлексии (`getName`, `getDeclaredMethods`, `getDeclaredMethod`), поэтому плагин может передать такой метод в `hook_method`. `org.telegram.ui.ActionBar.AlertDialog.Builder` с `setMessage`, `setItems`, `setPositiveButton` и другими кнопками показывает настоящее окно ByAzen, `LayoutHelper.createLinear` и `createFrame` задают размеры элементов.
 
 Класс, которого нет в эмуляции, по-прежнему заменяется пустым объектом: обращение к нему не вызывает ошибку, но и ничего не делает. Плагин продолжает работать, а функция, завязанная на такой класс, недоступна.
 
 ## Хуки методов (Xposed)
 
-На Android плагин может перехватить любой Java-метод Telegram (`hook_method`, `hook_all_methods`, `hook_all_constructors`). В MawGram нет Java-классов Android-клиента, поэтому срабатывают только перехваты из списка ниже и перехваты методов эмулированных классов. Остальные вызовы проходят без ошибки, но перехват не выполняется. Функции, построенные на перехвате интерфейса Android (ячейки сообщений, отрисовка, камера), на ПК недоступны.
+На Android плагин может перехватить любой Java-метод Telegram (`hook_method`, `hook_all_methods`, `hook_all_constructors`). В ByAzen нет Java-классов Android-клиента, поэтому срабатывают только перехваты из списка ниже и перехваты методов эмулированных классов. Остальные вызовы проходят без ошибки, но перехват не выполняется. Функции, построенные на перехвате интерфейса Android (ячейки сообщений, отрисовка, камера), на ПК недоступны.
 
 Методы эмулированных классов (`AlertDialog.Builder`, `BottomSheet`, `AndroidUtilities`, `Browser` и другие из раздела «Эмуляция Java и Android») перехватываются по-настоящему: `before_hooked_method` и `after_hooked_method` получают аргументы и результат, `param.setResult()` заменяет результат и отменяет вызов оригинала, `replace_hooked_method` заменяет метод целиком.
 
@@ -110,7 +110,7 @@ self.hook_method(method, after=on_after, after_filters=[HookFilter.RESULT_NOT_NU
 
 ### Перехват действий клиента
 
-Действия пользователя в MawGram проходят через те же методы, что и на Android, поэтому их перехват срабатывает:
+Действия пользователя в ByAzen проходят через те же методы, что и на Android, поэтому их перехват срабатывает:
 
 | Метод | Когда вызывается |
 |---|---|
@@ -143,11 +143,11 @@ class Cell(Base):
 
 `self.java` возвращает Java-объект, который передаётся в методы клиента; вызовы его переопределённых методов попадают в Python. Поддерживаются `joverride`, `joverload` (имя Java-метода отличается от имени в Python), `jmethod`, `jfield` с `jgetmethod` и `jsetmethod`, `jconstructor`, `jpreconstructor`, методы на MVEL (`jMVELmethod`, `jMVELoverride`), `Base.from_java`, `new_instance`, `class_proxy` с `ClassInterceptor`, `release_plugin` и `collect_peers`. Объекты плагина освобождаются при его выгрузке.
 
-Исключение составляет `SendMessagesHelper.sendMessage`: такой хук подключается к конвейеру отправки MawGram. В `before_hooked_method` первый аргумент `param.args[0]` содержит параметры отправки, изменение `message` меняет текст, `param.setResult(None)` отменяет отправку. `replace_hooked_method` тоже отменяет отправку.
+Исключение составляет `SendMessagesHelper.sendMessage`: такой хук подключается к конвейеру отправки ByAzen. В `before_hooked_method` первый аргумент `param.args[0]` содержит параметры отправки, изменение `message` меняет текст, `param.setResult(None)` отменяет отправку. `replace_hooked_method` тоже отменяет отправку.
 
 Хук на `MessagesController.processNewMessages` или `NotificationsController.processNewMessages` вызывается для каждого нового сообщения. `param.args[0]` содержит список из одного `MessageObject` с полями `messageOwner.id`, `messageOwner.message`, `messageOwner.date`, `messageOwner.out`, `messageOwner.dialog_id`, `messageOwner.peer_id`, `messageOwner.from_id` и методами `getId()`, `getDialogId()`, `isOut()`, `getFromChatId()`. Отменить получение сообщения нельзя.
 
-Хуки на события экранов выполняются по сигналам MawGram:
+Хуки на события экранов выполняются по сигналам ByAzen:
 
 | Хук Android | Когда вызывается на ПК | `param.thisObject` |
 |---|---|---|
@@ -159,8 +159,8 @@ class Cell(Base):
 | `ProfileActivity.onPause`, `onFragmentDestroy` | переход из профиля в чат | `ProfileActivity` |
 | `DialogsActivity.onPause`, `onFragmentDestroy` | открытие чата из списка | `DialogsActivity` |
 | `LaunchActivity.onCreate` | сразу после загрузки плагина | `LaunchActivity` |
-| `LaunchActivity.onResume`, `onStart` | окно MawGram стало активным | `LaunchActivity` |
-| `LaunchActivity.onPause`, `onStop` | окно MawGram потеряло фокус | `LaunchActivity` |
+| `LaunchActivity.onResume`, `onStart` | окно ByAzen стало активным | `LaunchActivity` |
+| `LaunchActivity.onPause`, `onStop` | окно ByAzen потеряло фокус | `LaunchActivity` |
 | `Browser.openUrl` | нажатие на любую внешнюю ссылку в клиенте | `param.args[1]`: адрес; `param.setResult(None)` не даёт открыть ссылку |
 | `LaunchActivity.handleIntent` | открытие ссылки `tg://` в клиенте | `param.args[0]`: `Intent` с `getData()`; `param.setResult(True)` отменяет обработку ссылки |
 | `MediaController.playMessage` | запуск аудио, голосового или видеосообщения в чате | `param.args[0]`: `MessageObject`; `param.setResult(False)` отменяет воспроизведение |
@@ -185,22 +185,22 @@ class Cell(Base):
 | `ProfileActivity.updateProfileData` | открытие профиля | `ProfileActivity` |
 | `ChatMessageCell.setMessageObjectInternal` | построение текста сообщения | как у `setMessageObject` |
 | `ChatActivity.getMessageContent` | «Копировать текст» в меню сообщения | `param.args[0]`: `MessageObject`; результат, заданный через `param.setResult(text)` в `after_hooked_method`, попадает в буфер обмена |
-| `SettingsActivity.fillItems`, `SettingsActivity.onClick` | построение главного меню MawGram и выбор пункта | `param.args[0]`: список `UItem` с пунктом `id == -1`; пункты, добавленные плагином (`UItem.asButton(id, icon, text)`), показываются в главном меню, клик вызывает `onClick` с `param.args[0]`: выбранный `UItem` |
+| `SettingsActivity.fillItems`, `SettingsActivity.onClick` | построение главного меню ByAzen и выбор пункта | `param.args[0]`: список `UItem` с пунктом `id == -1`; пункты, добавленные плагином (`UItem.asButton(id, icon, text)`), показываются в главном меню, клик вызывает `onClick` с `param.args[0]`: выбранный `UItem` |
 | `ProfileActivity.updateRowsIds`, `ProfileActivity$ListAdapter.onBindViewHolder` | построение блока информации в профиле | у `ProfileActivity` есть поля `rowCount`, `phoneRow`, `usernameRow`, `bioRow` (у канала `channelInfoRow`), `infoHeaderRow`, `infoSectionRow`, `userId`, `chatId`, их можно читать и менять через рефлексию; `onBindViewHolder` получает `holder.itemView` типа `TextDetailCell`, `setTextAndValue` в строке телефона, юзернейма или описания заменяет текст, в новой строке (после увеличения `rowCount`) добавляет строку в конец блока |
 | `ChatActivity.addToSelectedMessages` | выделение сообщения | `param.args[0]`: `MessageObject`; `param.setResult(None)` не даёт выделить |
 | `ChatActivity.sendMedia`, `SendMessagesHelper.prepareSendingMedia`, `prepareSendingDocuments` | отправка файлов и фото | `param.args[0]`: первый `PhotoEntry` с `path` и `caption`, `param.args[5]`: все файлы; `param.setResult(None)` отменяет отправку |
 | `DialogCell.update`, `buildLayout`, `setDialog` | построение имени чата в списке чатов | `DialogCell` с `currentDialogId`, `getCurrentUser()`, `getCurrentChat()`, `nameString`; изменение `first_name`, `last_name` пользователя из `MessagesController.getUser` или `title` чата в `before_hooked_method` меняет показанное имя, как в Android-плагинах локального переименования |
 | `ChatAvatarContainer.setTitle`, `ChatActivity.updateTitle` | построение названия в шапке чата | `ChatAvatarContainer` с `getDialogId()`; изменённый `param.args[0]` или вызов `setTitle()` меняет показанное название |
 
-Методы эмулированных классов перехватываются напрямую: хук на `BottomSheet.show`, `MediaController.playMessage` или любой другой реализованный метод срабатывает при каждом его вызове из плагина или из MawGram. Получение метода через рефлексию (`find_class(...).getClass().getDeclaredMethod(name)`) возвращает тот же метод.
+Методы эмулированных классов перехватываются напрямую: хук на `BottomSheet.show`, `MediaController.playMessage` или любой другой реализованный метод срабатывает при каждом его вызове из плагина или из ByAzen. Получение метода через рефлексию (`find_class(...).getClass().getDeclaredMethod(name)`) возвращает тот же метод.
 
 `MessageObject` в аргументах хуков содержит данные сообщения: тип (`type`, `isPhoto()`, `isVideo()`, `isVoice()`, `isMusic()`, `isSticker()`, `isGif()`, `isRoundVideo()`, `isDocument()`), документ (`getDocument()` с `id`, `mime_type`, `size` и атрибутами имени файла, аудио, видео и стикера), `getMusicTitle()`, `getMusicAuthor()`, `getDuration()`, `getStickerEmoji()`, сущности текста в `messageOwner.entities`, ответ (`isReply()`, `getReplyMsgId()`), пересылку (`isForwarded()`, `messageOwner.fwd_from`), `isEdited()`, `getGroupId()`, `isPost()`.
 
 `MessagesController` отдаёт данные клиента: `getAllDialogs()`, `getDialogs(folder_id)`, `getDialog(id)` (`TL_dialog` с `unread_count`, `pinned`, `folder_id`, `top_message`), `getDialogFilters()` (папки с `name` и `dialogs`), `isDialogMuted`, `isForum`, и выполняет действия: `openByUserName`, `deleteMessages`, `pinDialog`, `markDialogAsRead`.
 
-Поле ввода текущего чата доступно через `ChatActivity.getChatActivityEnterView()`: `getFieldText()`, `setFieldText(text)`, `hasText()`, `getEditField().getText()` (с `append`, `insert`, `replace`, `clear`) и `getEditField().setText(text)` читают и меняют текст поля в MawGram.
+Поле ввода текущего чата доступно через `ChatActivity.getChatActivityEnterView()`: `getFieldText()`, `setFieldText(text)`, `hasText()`, `getEditField().getText()` (с `append`, `insert`, `replace`, `clear`) и `getEditField().setText(text)` читают и меняют текст поля в ByAzen.
 
-`MediaController` управляет плеером MawGram: `getPlayingMessageObject()`, `isPlayingMessage`, `isMessagePaused`, `playMessage`, `pauseMessage`, `resumeAudio`, `playNextMessage`, `playPreviousMessage`, `cleanupPlayer`, `seekToProgress`. `BottomSheet` показывает окно с `setCustomView`, `setTitle`, `show`, `dismiss`, `isShowing` и `setOnDismissListener`; `BottomSheet.Builder` поддерживает `setItems`: список открывается окном MawGram с заголовком из `setTitle`, выбор пункта вызывает слушатель с номером пункта. `client_utils.get_media_controller()`, `get_notifications_controller()` и другие функции возвращают эти же классы.
+`MediaController` управляет плеером ByAzen: `getPlayingMessageObject()`, `isPlayingMessage`, `isMessagePaused`, `playMessage`, `pauseMessage`, `resumeAudio`, `playNextMessage`, `playPreviousMessage`, `cleanupPlayer`, `seekToProgress`. `BottomSheet` показывает окно с `setCustomView`, `setTitle`, `show`, `dismiss`, `isShowing` и `setOnDismissListener`; `BottomSheet.Builder` поддерживает `setItems`: список открывается окном ByAzen с заголовком из `setTitle`, выбор пункта вызывает слушатель с номером пункта. `client_utils.get_media_controller()`, `get_notifications_controller()` и другие функции возвращают эти же классы.
 
 Эти хуки работают с семантикой Xposed: все `before_hooked_method` в порядке приоритета, затем действие клиента, если его не отменили, затем `after_hooked_method`. Изменить интерфейс Android в них нельзя: обращения к его элементам ничего не делают.
 
@@ -210,7 +210,7 @@ class Cell(Base):
 
 ## Веб-окна плагинов
 
-Плагин может показать свой интерфейс на HTML в отдельном окне MawGram. Это замена мобильных всплывающих окон с `WebView`:
+Плагин может показать свой интерфейс на HTML в отдельном окне ByAzen. Это замена мобильных всплывающих окон с `WebView`:
 
 ```python
 from ui.webapp import WebApp
@@ -232,7 +232,7 @@ app.show()
 
 ## Выбор чатов и пользователей
 
-Экраны выбора из Android открываются окном выбора MawGram, когда плагин показывает их через `presentFragment`:
+Экраны выбора из Android открываются окном выбора ByAzen, когда плагин показывает их через `presentFragment`:
 
 - `DialogsActivity(args)` с делегатом `DialogsActivityDelegate`: выбор одного чата. Аргументы `allowUsers`, `allowBots`, `allowGroups`, `allowChannels` ограничивают список, `selectAlertString` задаёт заголовок. После выбора вызывается `didSelectDialogs` со списком из одного `TopicKey` (`dialogId`, `topicId`).
 - `GroupCreateActivity` с делегатом `GroupCreateActivityDelegate`: выбор нескольких пользователей, групп и каналов, `select(ids)` отмечает выбранных заранее. После выбора вызывается `didSelectUsers` со списком id.
@@ -275,7 +275,7 @@ app.show()
 | Своя папка плагина (`file_utils.get_plugin_dir()`), свой кэш, общие папки медиа плагинов | чтение и запись |
 | Папки, в имени которых есть id плагина, внутри папки файлов и домашней папки | чтение и запись |
 | Библиотеки Python, SDK, установленные зависимости | только чтение |
-| Данные Telegram и MawGram (`tdata`), чужие плагины и их данные, настройки плагинов | запрещено всегда |
+| Данные Telegram и ByAzen (`tdata`), чужие плагины и их данные, настройки плагинов | запрещено всегда |
 | Профили браузеров, кошельки, ключи SSH и GPG, менеджеры паролей, Discord, Steam | запрещено всегда |
 | Остальные папки (Рабочий стол, Загрузки, Документы и другие) | по разрешению пользователя |
 
@@ -371,7 +371,7 @@ app.show()
 | `remove_plugin` | `plugin_id` | удаление |
 | `start_debugger`, `stop_debugger` | `host`, `port`, `platform` (`vscode` или `pycharm`) | подключение отладчика (`debugpy` для VS Code) |
 
-Сервер принимает только локальные подключения. Запустить его или отладчик может только MawGram: вызов `DevServer.start_server()` из плагина отклоняется, а импорт `dev_server` в плагине отмечается проверкой.
+Сервер принимает только локальные подключения. Запустить его или отладчик может только ByAzen: вызов `DevServer.start_server()` из плагина отклоняется, а импорт `dev_server` в плагине отмечается проверкой.
 
 ## Elyx
 

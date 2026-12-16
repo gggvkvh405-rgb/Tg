@@ -970,10 +970,10 @@ class _AvatarDrawable:
         self.spec = None
 
     def setMawgramHue(self, hue, saturation=0.72):
-        self.spec = f"mawgram_hue:{int(hue) % 360}:{float(saturation):.3f}"
+        self.spec = f"byazen_hue:{int(hue) % 360}:{float(saturation):.3f}"
 
     def setMawgramColor(self, color):
-        self.spec = f"mawgram_color:{str(color)}"
+        self.spec = f"byazen_color:{str(color)}"
 
     def setImagePath(self, path):
         self.spec = f"file:{str(path)}"

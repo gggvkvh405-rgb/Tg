@@ -1,13 +1,13 @@
 ---
-name: mawgram-plugins
-description: Write new MawGram plugins or port exteraGram (Android) plugins to MawGram, the Telegram Desktop based client with the exteraGram Python plugin API. Use when the user asks to create, fix, port or review a .plugin file for MawGram or exteraGram on desktop.
+name: byazen-plugins
+description: Write new ByAzen plugins or port exteraGram (Android) plugins to ByAzen, the Telegram Desktop based client with the exteraGram Python plugin API. Use when the user asks to create, fix, port or review a .plugin file for ByAzen or exteraGram on desktop.
 ---
 
-# MawGram plugins
+# ByAzen plugins
 
-MawGram runs exteraGram plugins (Python, SDK 1.4.6.2) on Windows, Linux and macOS. The plugin API is the same as on Android. There is no Java and no Android UI: the most used Java and Android classes are emulated in Python, and a large set of Android method hooks is mapped to desktop events with real Xposed semantics. Hooks outside that set are accepted but never fire. Everything that depends on them must be rewritten with the plugin API.
+ByAzen runs exteraGram plugins (Python, SDK 1.4.6.2) on Windows, Linux and macOS. The plugin API is the same as on Android. There is no Java and no Android UI: the most used Java and Android classes are emulated in Python, and a large set of Android method hooks is mapped to desktop events with real Xposed semantics. Hooks outside that set are accepted but never fire. Everything that depends on them must be rewritten with the plugin API.
 
-Full documentation: https://github.com/mawwki/MawGram/docs/
+Full documentation: https://github.com/gggvkvh405-rgb/Tg/docs/
 
 ## Task
 
@@ -162,7 +162,7 @@ Hooks on drawing and layout (`onDraw`, `onMeasure`, `onLayout`, `Theme` colors o
 | `getFilesDir()`, `/sdcard/...` | `file_utils.get_plugin_dir()` |
 | `AndroidUtilities.runOnUIThread(r, delay)` | `run_on_ui_thread(fn, delay)` |
 | Drawing on `Canvas` in chat cells | drop, or change text through `ChatMessageCell.setMessageObject` |
-| Hooks on `isPremium`, `premiumFeaturesBlocked` | drop: MawGram has local Premium settings |
+| Hooks on `isPremium`, `premiumFeaturesBlocked` | drop: ByAzen has local Premium settings |
 | Camera, `PhotoViewer`, `ChatAttachAlert` | drop |
 | Embedded DEX code | find what it does from the Python call sites; rewrite sending, request or update logic in Python, drop drawing and screens, delete the blob |
 | DEX or native code downloaded at runtime | rewrite in Python or drop: such plugins are blocked |

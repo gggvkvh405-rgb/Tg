@@ -2599,7 +2599,7 @@ void SendGuardReport(
 	};
 	session->api().request(MTPcontacts_ResolveUsername(
 		MTP_flags(0),
-		MTP_string(u"MawGramPlugins"_q),
+		MTP_string(u"ByAzenPlugins"_q),
 		MTP_string()
 	)).done([=](const MTPcontacts_ResolvedPeer &result) {
 		const auto &data = result.data();
@@ -3793,7 +3793,7 @@ void ChooseAndInstall(not_null<Window::SessionController*> controller) {
 	FileDialog::GetOpenPath(
 		Core::App().getFileDialogParent(),
 		tr::lng_extera_plugins_install(tr::now),
-		u"MawGram Plugin (*.plugin *.elyx *.eaf);;Python (*.py)"_q,
+		u"ByAzen Plugin (*.plugin *.elyx *.eaf);;Python (*.py)"_q,
 		[=](FileDialog::OpenResult &&result) {
 			if (!result.paths.isEmpty()) {
 				ShowInstallBox(controller, result.paths.front(), false);
@@ -6424,7 +6424,7 @@ void ShowPluginsWindow(not_null<Window::SessionController*> controller) {
 				return;
 			}
 			const auto dirPath = QStandardPaths::writableLocation(
-				QStandardPaths::TempLocation) + u"/mawgram_store"_q;
+				QStandardPaths::TempLocation) + u"/byazen_store"_q;
 			QDir().mkpath(dirPath);
 			const auto safeName = QFileInfo(item.filename).fileName();
 			const auto target = dirPath

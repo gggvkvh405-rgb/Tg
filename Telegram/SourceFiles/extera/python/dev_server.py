@@ -60,7 +60,7 @@ def _require_host():
     except Exception:
         owner = None
     if owner:
-        raise PermissionError("dev server can be controlled only by MawGram, not by plugin %s" % owner)
+        raise PermissionError("dev server can be controlled only by ByAzen, not by plugin %s" % owner)
 
 
 def validate_plugin_id(plugin_id):

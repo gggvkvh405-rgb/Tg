@@ -492,7 +492,7 @@ MainWidget::MainWidget(
 		splash->raise();
 		const auto st = splash->lifetime().make_state<SplashState>();
 		st->started = 0; // Set on first visible paint so startup init doesn't eat splash time.
-		st->logo = QImage(u":/gui/art/mawgram.png"_q);
+		st->logo = QImage(u":/gui/art/byazen.png"_q);
 		if (st->logo.isNull()) {
 			st->logo = QImage(u":/gui/art/logo_256.png"_q);
 		}
@@ -611,7 +611,7 @@ MainWidget::MainWidget(
 					elapsedSec * 28.));
 			}
 
-			// MawGram Logo.
+			// ByAzen Logo.
 			if (!st->logo.isNull()) {
 				const auto logoSize = style::ConvertScale(96) * (0.78 + 0.22 * enterT)
 					* (0.985 + 0.015 * std::sin(elapsedSec * 3.1));
@@ -620,7 +620,7 @@ MainWidget::MainWidget(
 				p.drawImage(logoRect, st->logo);
 			}
 
-			// Prominent MawGram title + sweeping glowing progress bar.
+			// Prominent ByAzen title + sweeping glowing progress bar.
 			const auto titleY = style::ConvertScale(84) + (1. - enterT) * style::ConvertScale(12);
 			p.setOpacity(fadeT * enterT);
 			auto titleFont = st::semiboldFont->f;
@@ -632,7 +632,7 @@ MainWidget::MainWidget(
 			p.drawText(
 				QRectF(-220., titleY, 440., style::ConvertScale(48)),
 				Qt::AlignCenter,
-				u"MawGram"_q);
+				u"ByAzen"_q);
 
 			const auto barW = qreal(style::ConvertScale(184));
 			const auto barH = qreal(style::ConvertScale(5));

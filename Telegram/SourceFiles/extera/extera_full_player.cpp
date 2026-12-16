@@ -474,7 +474,7 @@ void View::tryLyrics(
 		return;
 	}
 	auto request = QNetworkRequest(urls[index].first);
-	request.setHeader(QNetworkRequest::UserAgentHeader, u"MawGram"_q);
+	request.setHeader(QNetworkRequest::UserAgentHeader, u"ByAzen"_q);
 	const auto single = urls[index].second;
 	if (const auto previous = base::take(_activeReply)) {
 		previous->abort();

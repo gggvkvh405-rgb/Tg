@@ -8,7 +8,7 @@
 
   /* --------------------------------------------------------------------------
      1. Exact JS port of style::ComputeMd3Palette (style_core.cpp)
-     Computes MawGram's authentic calm tonal MD3E dark surfaces from any seed!
+     Computes ByAzen's authentic calm tonal MD3E dark surfaces from any seed!
      -------------------------------------------------------------------------- */
   function hexToHsl(hex) {
     const clean = hex.replace("#", "");
@@ -127,7 +127,7 @@
      -------------------------------------------------------------------------- */
   const I18N = {
     ru: {
-      title: "MawGram — Telegram для ПК с Liquid Glass и Material 3 Expressive",
+      title: "ByAzen — Telegram для ПК с Liquid Glass и Material 3 Expressive",
       navStyles: "Режимы",
       navFeatures: "Фишки",
       navCredits: "Код",
@@ -145,7 +145,7 @@
       gMsg1: "Слои разделяются только тоном и блюром — никаких резких 1px-рамок.",
       gMsg2: "Выбери любой акцент сверху — весь сайт пересчитает палитру как клиент ✨",
       gPlaceholder: "Напиши сообщение и нажми →",
-      gDefaultSend: "Выглядит как настоящий MawGram ✨",
+      gDefaultSend: "Выглядит как настоящий ByAzen ✨",
       f2Tag: "ExdSpring · Scalloped UI",
       f2Title: "Живые контролы, которые хочется трогать",
       f2Body: "10-лепестковая «печенька» активной папки, пружинные переключатели с лёгким сжатием, волнистый трек медиа-слайдера и плавная прокрутка 120 Гц работают прямо внутри клиента.",
@@ -171,7 +171,7 @@
       b2Tag: "Песочница",
       b3Title: "tg-ws-proxy и автообновления",
       b3Sub: "Ускорение загрузки медиа и обновления с проверкой SHA-256",
-      dlTitle: "Скачать MawGram",
+      dlTitle: "Скачать ByAzen",
       setupSub: "Установщик Windows",
       portableSub: "Портативная версия",
       tgSub: "Канал и апдейты",
@@ -180,8 +180,8 @@
       dlCaption: "Все релизы проверяются по SHA-256 и сохраняют tdata/, extera_config.json и plugins/.",
       creditsTitle: "Открытый исходный код и основа",
       cParent: "Материнский проект",
-      cAuthor: "Автор MawGram",
-      footerCopy: "MawGram · GNU General Public License v3.0 · Форк exDesktop",
+      cAuthor: "Автор ByAzen",
+      footerCopy: "ByAzen · GNU General Public License v3.0 · Форк exDesktop",
       fChannel: "Канал",
       fChat: "Чат",
       fIssues: "Баги",
@@ -189,11 +189,11 @@
         { name: "Glass + MD3E", desc: "Матовое стекло поверх живого фона, плавающие пузыри и мягкий блюр.", src: "screenshots/glass-md3e.jpg" },
         { name: "MD3E", desc: "Спокойные тональные поверхности, плывущие фигуры и ноль 1px-рамок.", src: "screenshots/md3e.jpg" },
         { name: "baseMD3", desc: "Классический строгий стиль Material 3 из беты 0.5.", src: "screenshots/base-md3.jpg" },
-        { name: "Telegram", desc: "Привычный нативный вид Telegram Desktop со всеми функциями MawGram.", src: "screenshots/telegram.jpg" }
+        { name: "Telegram", desc: "Привычный нативный вид Telegram Desktop со всеми функциями ByAzen.", src: "screenshots/telegram.jpg" }
       ]
     },
     en: {
-      title: "MawGram — Desktop Telegram with Liquid Glass & Material 3 Expressive",
+      title: "ByAzen — Desktop Telegram with Liquid Glass & Material 3 Expressive",
       navStyles: "Modes",
       navFeatures: "Features",
       navCredits: "Source",
@@ -211,7 +211,7 @@
       gMsg1: "Layers separate purely through tone & blur — zero harsh 1px borders.",
       gMsg2: "Pick any accent seed above — the whole site re-themes live like the app ✨",
       gPlaceholder: "Type a message & press →",
-      gDefaultSend: "Feels just like MawGram ✨",
+      gDefaultSend: "Feels just like ByAzen ✨",
       f2Tag: "ExdSpring · Scalloped UI",
       f2Title: "Living controls you can feel",
       f2Body: "10-petal scalloped active folder cookie, spring toggles with subtle squish, wavy media slider track, and 120 Hz Smooth Scrolling built directly into the client.",
@@ -237,7 +237,7 @@
       b2Tag: "Sandboxed",
       b3Title: "tg-ws-proxy & Auto-Updates",
       b3Sub: "Faster media downloads & SHA-256 verified updates",
-      dlTitle: "Download MawGram",
+      dlTitle: "Download ByAzen",
       setupSub: "Windows Installer",
       portableSub: "Portable Build",
       tgSub: "Channel & Updates",
@@ -246,8 +246,8 @@
       dlCaption: "Every release is SHA-256 verified and preserves tdata/, extera_config.json, and plugins/.",
       creditsTitle: "Open Source & Attribution",
       cParent: "Parent Project",
-      cAuthor: "MawGram Author",
-      footerCopy: "MawGram · GNU General Public License v3.0 · Fork of exDesktop",
+      cAuthor: "ByAzen Author",
+      footerCopy: "ByAzen · GNU General Public License v3.0 · Fork of exDesktop",
       fChannel: "Channel",
       fChat: "Chat",
       fIssues: "Issues",
@@ -255,7 +255,7 @@
         { name: "Glass + MD3E", desc: "Frosted translucent panels over live wallpaper, floating bubbles, and soft blur.", src: "screenshots/glass-md3e.jpg" },
         { name: "MD3E", desc: "Calm tonal surfaces, drifting scalloped shapes, and zero 1px borders.", src: "screenshots/md3e.jpg" },
         { name: "baseMD3", desc: "Classic structured Material 3 style from beta 0.5.", src: "screenshots/base-md3.jpg" },
-        { name: "Telegram", desc: "Familiar native Telegram Desktop look with all MawGram features intact.", src: "screenshots/telegram.jpg" }
+        { name: "Telegram", desc: "Familiar native Telegram Desktop look with all ByAzen features intact.", src: "screenshots/telegram.jpg" }
       ]
     }
   };
@@ -564,7 +564,7 @@
 
   async function hydrateRelease() {
     try {
-      const res = await fetch("https://api.github.com/repos/mawwki/MawGram/releases", {
+      const res = await fetch("https://api.github.com/repos/gggvkvh405-rgb/Tg/releases", {
         headers: { Accept: "application/vnd.github+json" }
       });
       if (!res.ok) return;

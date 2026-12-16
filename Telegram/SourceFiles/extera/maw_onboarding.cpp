@@ -64,13 +64,13 @@ struct StepInfo {
 };
 
 constexpr std::array<StepInfo, kTotalSteps> kSteps = {{
-	{ "Добро пожаловать в MawGram", "Настройте клиент под себя за минуту",      "Старт" },
+	{ "Добро пожаловать в ByAzen", "Настройте клиент под себя за минуту",      "Старт" },
 	{ "Стиль интерфейса",           "Выберите визуальный режим клиента",        "1 / 14" },
 	{ "Живые видео-обои",           "21 реальных MP4-видеообоев или своё видео","2 / 14" },
 	{ "Акцентный цвет",             "Основной цвет кнопок и подсветки",         "3 / 14" },
 	{ "Размер интерфейса",          "Комфортный масштаб текста и элементов",    "4 / 14" },
 	{ "Форма аватарок",             "По умолчанию — скруглённые квадраты",      "5 / 14" },
-	{ "Иконка приложения",          "Выберите значок MawGram в системе",        "6 / 14" },
+	{ "Иконка приложения",          "Выберите значок ByAzen в системе",        "6 / 14" },
 	{ "Анимация ввода",             "Эффекты курсора и частиц при печати",      "7 / 14" },
 	{ "Анимации интерфейса",        "Пружины, наведение, скорость и запуск",    "8 / 14" },
 	{ "FPS и прозрачность",         "Частота кадров (до 240 FPS) и стекло",     "9 / 14" },
@@ -447,7 +447,7 @@ private:
 		const auto brightAccent = Maw::Glass::BlendColors(accent, QColor(255, 255, 255), 0.30);
 
 		switch (step) {
-		case 0: { // Official Welcome with MawGram Logo + Import + Skip (3s countdown)
+		case 0: { // Official Welcome with ByAzen Logo + Import + Skip (3s countdown)
 			const auto logo = MawLogoImage();
 			const auto cx = body.center().x();
 			const auto cy = body.y() + 72.;
@@ -483,7 +483,7 @@ private:
 			p.drawText(
 				QRectF(body.x() + 14., body.y() + 136., body.width() - 28., 56.),
 				Qt::AlignHCenter | Qt::AlignTop | Qt::TextWordWrap,
-				u"Быстрая пошаговая настройка стиля, обоев, акцента, иконки, анимаций и панелей MawGram. Перелистывайте шаги стрелками по бокам."_q);
+				u"Быстрая пошаговая настройка стиля, обоев, акцента, иконки, анимаций и панелей ByAzen. Перелистывайте шаги стрелками по бокам."_q);
 
 			if (!_skipWarnOpen) {
 				const auto startR = QRectF(body.x() + 24., body.bottom() - 134., body.width() - 48., 44.);
@@ -495,7 +495,7 @@ private:
 				_hits.push_back({ impR, [=] {
 					FileDialog::GetOpenPath(
 						this,
-						u"Импорт настроек MawGram"_q,
+						u"Импорт настроек ByAzen"_q,
 						u"JSON (*.json);;All files (*.*)"_q,
 						[=](FileDialog::OpenResult &&res) {
 							if (res.paths.isEmpty()) return;
@@ -971,7 +971,7 @@ private:
 
 			if (cEvalScale(curScale) != cEvalScale(_initialScale)) {
 				const auto applyR = QRectF(body.x(), body.bottom() - 44., body.width(), 42.);
-				drawPillButton(p, applyR, u"Применить масштаб (перезапуск MawGram)"_q, accent, true);
+				drawPillButton(p, applyR, u"Применить масштаб (перезапуск ByAzen)"_q, accent, true);
 				_hits.push_back({ applyR, [=] {
 					Local::writeSettings();
 					Extera::Config::Instance().saveNow();
@@ -987,7 +987,7 @@ private:
 			}
 			break;
 		}
-		case 5: { // Avatar Shape (9 shapes with official MawGram logo, rotation OFF by default)
+		case 5: { // Avatar Shape (9 shapes with official ByAzen logo, rotation OFF by default)
 			const auto cur = Maw::Glass::AvatarShape();
 			const auto rot = Maw::Glass::AvatarRotate();
 			const auto logo = MawLogoImage();
@@ -1141,7 +1141,7 @@ private:
 			p.setBrush(QColor(38, 36, 48));
 			p.drawRoundedRect(field, 20., 20.);
 
-			const auto sample = u"Привет, MawGram!"_q;
+			const auto sample = u"Привет, ByAzen!"_q;
 			const auto chars = enabled ? (1 + int(std::fmod(t * 5.0, int(sample.size()) + 4))) : int(sample.size());
 			const auto shown = sample.left(std::min<int>(int(sample.size()), chars));
 			QFont tf = p.font();
@@ -1222,7 +1222,7 @@ private:
 			drawToggleRow(
 				p,
 				QRectF(body.x(), body.y() + 2., body.width(), 50.),
-				u"Анимации интерфейса MawGram"_q,
+				u"Анимации интерфейса ByAzen"_q,
 				u"Плавные переходы, пружины и микро-отклики"_q,
 				animOn,
 				accent,
@@ -1307,7 +1307,7 @@ private:
 			drawToggleRow(
 				p,
 				QRectF(body.x(), body.y() + 292., body.width(), 42.),
-				u"Анимация запуска MawGram"_q,
+				u"Анимация запуска ByAzen"_q,
 				QString(),
 				animSplash,
 				accent,
@@ -1611,7 +1611,7 @@ private:
 			vf.setBold(true);
 			p.setFont(vf);
 			p.setPen(brightAccent);
-			p.drawText(QRectF(pv.x(), pv.y() + 20., pv.width(), 28.), Qt::AlignCenter, u"MawGram "_q + Extera::Update::VersionText());
+			p.drawText(QRectF(pv.x(), pv.y() + 20., pv.width(), 28.), Qt::AlignCenter, u"ByAzen "_q + Extera::Update::VersionText());
 
 			QFont vsf = p.font();
 			vsf.setPixelSize(12);
@@ -1692,7 +1692,7 @@ private:
 				});
 
 			const auto doneR = QRectF(body.x() + 12., body.bottom() - 48., body.width() - 24., 46.);
-			drawPillButton(p, doneR, u"Готово — открыть MawGram!"_q, accent, true);
+			drawPillButton(p, doneR, u"Готово — открыть ByAzen!"_q, accent, true);
 			_hits.push_back({ doneR, [=] { finishAndClose(); } });
 			break;
 		}

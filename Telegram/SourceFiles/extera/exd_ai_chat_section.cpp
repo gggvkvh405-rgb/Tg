@@ -667,7 +667,7 @@ void AiChatWidget::setupTopBar() {
 				+ (int(plaque.height()) - font->height) / 2;
 			p.setPen(st::windowBoldFg);
 			p.setFont(font);
-			const auto title = u"MawGram AI"_q;
+			const auto title = u"ByAzen AI"_q;
 			p.drawText(textLeft, nameTop + font->ascent, title);
 			return;
 		} else {
@@ -920,13 +920,13 @@ void AiChatWidget::refresh() {
 			p.drawText(
 				QRect(24, 102, welcome->width() - 48, 28),
 				Qt::AlignCenter,
-				u"MawGram AI"_q);
+				u"ByAzen AI"_q);
 
 			// Active model + subtitle
 			p.setFont(st::normalFont);
 			p.setPen(st::windowSubTextFg->c);
 			const auto sub = Extera::AiChatModel()
-				+ u"\nОтвечает на вопросы и умеет менять темы/настройки MawGram прямо из чата"_q;
+				+ u"\nОтвечает на вопросы и умеет менять темы/настройки ByAzen прямо из чата"_q;
 			p.drawText(
 				QRect(36, 134, welcome->width() - 72, 46),
 				Qt::AlignHCenter | Qt::AlignTop | Qt::TextWordWrap,
@@ -938,7 +938,7 @@ void AiChatWidget::refresh() {
 			{ u"Фиолетовая тема Glass"_q, u"Сделай мягкую фиолетовую тему с Glass + MD3E и скруглёнными углами"_q },
 			{ u"Минимализм и 240 FPS"_q, u"Включи минимализм, скрой сторис и кошелёк, поставь 240 FPS"_q },
 			{ u"Настрой приватность"_q, u"Включи сохранение удалённых, историю правок и скрой номер телефона"_q },
-			{ u"Что ты умеешь?"_q, u"Расскажи кратко, чем ты можешь помочь в MawGram"_q },
+			{ u"Что ты умеешь?"_q, u"Расскажи кратко, чем ты можешь помочь в ByAzen"_q },
 		};
 		auto chips = std::make_shared<std::vector<Ui::RippleButton*>>();
 		for (const auto &[label, prompt] : prompts) {
@@ -1102,7 +1102,7 @@ void AiChatWidget::updateControlsGeometry() {
 		const auto titleLeft = (_exdBack && !_exdBack->isHidden())
 			? (_exdBack->x() + _exdBack->width())
 			: (st::exdTopBarPlaqueMargins.left() + st::exdAiTitleLeft);
-		const auto x = titleLeft + st::exdAiTitleFont->width(u"MawGram AI"_q) + 12;
+		const auto x = titleLeft + st::exdAiTitleFont->width(u"ByAzen AI"_q) + 12;
 		_modelButton->setGeometry(x, (st::topBarHeight - bh) / 2, bw, bh);
 	}
 	_topBarShadow->setGeometry(

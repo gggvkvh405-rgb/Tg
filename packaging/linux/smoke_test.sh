@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Smoke test of the MawGram Linux release archive.
+# Smoke test of the ByAzen Linux release archive.
 # Runs inside a CLEAN archlinux container (no python3.11, no libpcre, nothing of ours).
 #
-#   smoke_test.sh <MawGram-linux-x64.tar.gz | directory containing it>
+#   smoke_test.sh <ByAzen-linux-x64.tar.gz | directory containing it>
 #
 # Checks: regular-file libpython, RUNPATH, no "not found" in ldd (main binary,
 # bundled interpreter and every lib-dynload module), the bundled Python imports
@@ -11,7 +11,7 @@ set -uo pipefail
 
 ARCHIVE="${1:?usage: smoke_test.sh <archive.tar.gz|dir>}"
 if [ -d "$ARCHIVE" ]; then
-	ARCHIVE="$(ls "$ARCHIVE"/MawGram-linux-x64*.tar.gz 2>/dev/null | head -n 1)"
+	ARCHIVE="$(ls "$ARCHIVE"/ByAzen-linux-x64*.tar.gz 2>/dev/null | head -n 1)"
 fi
 [ -f "$ARCHIVE" ] || { echo "archive not found: $1"; exit 2; }
 
@@ -30,11 +30,11 @@ pacman -Syu --noconfirm --needed \
 
 WORK="$(mktemp -d)"
 tar -xzf "$ARCHIVE" -C "$WORK" || { fail "archive is not a valid tar.gz"; exit 1; }
-APP="$WORK/MawGram"
-[ -x "$APP/MawGram" ] || { fail "MawGram/MawGram is missing or not executable"; exit 1; }
+APP="$WORK/ByAzen"
+[ -x "$APP/ByAzen" ] || { fail "ByAzen/ByAzen is missing or not executable"; exit 1; }
 
 echo "==> libpython must be a regular file"
-LIBPY="$(readelf -d "$APP/MawGram" | sed -n 's/.*(NEEDED).*\[\(libpython[^]]*\)\].*/\1/p' | head -n 1)"
+LIBPY="$(readelf -d "$APP/ByAzen" | sed -n 's/.*(NEEDED).*\[\(libpython[^]]*\)\].*/\1/p' | head -n 1)"
 if [ -z "$LIBPY" ]; then
 	fail "binary has no libpython NEEDED entry"
 elif [ -f "$APP/python311/lib/$LIBPY" ] && [ ! -L "$APP/python311/lib/$LIBPY" ]; then
@@ -45,7 +45,7 @@ else
 fi
 
 echo "==> RUNPATH"
-RP="$(readelf -d "$APP/MawGram" | grep -E '\((RUNPATH|RPATH)\)' || true)"
+RP="$(readelf -d "$APP/ByAzen" | grep -E '\((RUNPATH|RPATH)\)' || true)"
 echo "$RP"
 if grep -qF '$ORIGIN/python311/lib' <<<"$RP" && grep -q RUNPATH <<<"$RP"; then
 	ok "RUNPATH contains \$ORIGIN/python311/lib"
@@ -62,7 +62,7 @@ check_ldd() {
 		echo "$out"
 	fi
 }
-check_ldd "$APP/MawGram"
+check_ldd "$APP/ByAzen"
 check_ldd "$APP/python311/bin/python3"
 for so in "$APP"/python311/lib/python3.*/lib-dynload/*.so; do
 	check_ldd "$so"
@@ -77,19 +77,19 @@ else
 	fail "bundled Python cannot import the required modules"
 fi
 
-echo "==> Starting MawGram under Xvfb (30 s)"
+echo "==> Starting ByAzen under Xvfb (30 s)"
 id tester >/dev/null 2>&1 || useradd -m tester
 chown -R tester:tester "$WORK"
 mkdir -p "$WORK/data"
 chown tester:tester "$WORK/data"
 runuser -u tester -- env HOME="$WORK/home" XDG_RUNTIME_DIR="$WORK/run" QT_QPA_PLATFORM=xcb \
 	bash -c "mkdir -p \"\$HOME\" \"\$XDG_RUNTIME_DIR\" && chmod 700 \"\$XDG_RUNTIME_DIR\" && \
-		xvfb-run -a -s '-screen 0 1280x800x24' timeout 30 '$APP/MawGram' -workdir '$WORK/data'" \
+		xvfb-run -a -s '-screen 0 1280x800x24' timeout 30 '$APP/ByAzen' -workdir '$WORK/data'" \
 	>"$WORK/run.out" 2>&1
 RC=$?
 echo "exit code: $RC (124 = still running when the timeout hit = healthy)"
 if [ "$RC" != 124 ]; then
-	fail "MawGram exited early with code $RC (crash on startup?)"
+	fail "ByAzen exited early with code $RC (crash on startup?)"
 	echo "---- stdout/stderr ----"; tail -n 40 "$WORK/run.out"
 fi
 

@@ -664,7 +664,7 @@ constexpr auto kOpenCodeProvider = 12;
 				const auto history = controller->session().data().history(peer);
 				controller->show(Ui::MakeConfirmBox({
 					.text = rpl::single(
-						u"MawGram AI предлагает отправить сообщение в чат «%1»:\n\n%2"_q
+						u"ByAzen AI предлагает отправить сообщение в чат «%1»:\n\n%2"_q
 							.arg(peerName, msgText)),
 					.confirmed = [=](Fn<void()> close) {
 						auto msg = Api::MessageToSend(Api::SendAction(history));
@@ -726,8 +726,8 @@ constexpr auto kOpenCodeProvider = 12;
 	case 2: return u"You are an editor. Fix spelling, grammar and style of the user's text and reply with the corrected text only."_q;
 	case 3: return u"You summarize the user's text in a few short sentences."_q;
 	}
-	auto base = u"You are MawGram AI — the full-powered built-in agent inside MawGram (Telegram Desktop client). "
-		"You CAN directly control ALL MawGram settings, themes, live video wallpapers, open chats, read chat message history, send messages, manage quick chats bar, and open client sections! "
+	auto base = u"You are ByAzen AI — the full-powered built-in agent inside ByAzen (Telegram Desktop client). "
+		"You CAN directly control ALL ByAzen settings, themes, live video wallpapers, open chats, read chat message history, send messages, manage quick chats bar, and open client sections! "
 		"NEVER refuse by saying you don't have access — use ```mawaction and ```mawconfig blocks!\n"
 		"Be concise and friendly. Always reply in the user's language.\n\n"
 		"Available ```mawaction JSON commands (you can output multiple blocks):\n"
@@ -747,10 +747,10 @@ constexpr auto kOpenCodeProvider = 12;
 		"- Open UI sections: {\"action\":\"open_store\"} | {\"action\":\"open_settings\"} | {\"action\":\"open_plugins\"} | {\"action\":\"open_feed\"}\n\n"
 		"Built-in live video wallpapers catalog (1..21): "_q
 		+ LiveWallpapersCatalogForAi()
-		+ u"\n\nTo change ANY MawGram setting, include a ```mawconfig JSON block:\n"_q
+		+ u"\n\nTo change ANY ByAzen setting, include a ```mawconfig JSON block:\n"_q
 		+ Maw::Presets::AllowedKeysSchemaForAi();
 	if (!Chat().liveContext.isEmpty()) {
-		base += u"\n\n=== Live MawGram Session Context ===\n"_q + Chat().liveContext;
+		base += u"\n\n=== Live ByAzen Session Context ===\n"_q + Chat().liveContext;
 	}
 	return base;
 }
@@ -856,7 +856,7 @@ void Request(
 		}
 		const auto sandboxDir = cWorkingDir() + u"tdata/opencode_sandbox"_q;
 		QDir().mkpath(sandboxDir);
-		const auto configFile = sandboxDir + u"/mawgram_config.json"_q;
+		const auto configFile = sandboxDir + u"/byazen_config.json"_q;
 		const auto beforeConfig = Maw::Presets::ExportCurrentSafe();
 		{
 			auto f = QFile(configFile);
@@ -879,8 +879,8 @@ void Request(
 				+ validMsgs[i].text);
 		}
 		const auto fullPrompt = RolePrompt()
-			+ u"\n\nSandboxed MawGram config file in current directory: mawgram_config.json. "
-			"You may output ```mawconfig and/or ```mawaction blocks (preferred) or edit mawgram_config.json. "
+			+ u"\n\nSandboxed ByAzen config file in current directory: byazen_config.json. "
+			"You may output ```mawconfig and/or ```mawaction blocks (preferred) or edit byazen_config.json. "
 			"Do not touch any files outside this directory.\n\n=== Conversation History ===\n"_q
 			+ dialogLines.join(u"\n"_q)
 			+ u"\n\nRespond to the latest User message:"_q;
@@ -929,7 +929,7 @@ void Request(
 				}
 				proc->deleteLater();
 
-				// Check if OpenCode edited sandboxed mawgram_config.json
+				// Check if OpenCode edited sandboxed byazen_config.json
 				auto appliedFromFile = 0;
 				auto f = QFile(configFile);
 				if (f.open(QIODevice::ReadOnly)) {
@@ -950,7 +950,7 @@ void Request(
 				}
 				auto text = output->trimmed();
 				if (appliedFromFile > 0) {
-					text += u"\n\n✓ Применено настроек MawGram: %1 (откат доступен в Магазине настроек)"_q
+					text += u"\n\n✓ Применено настроек ByAzen: %1 (откат доступен в Магазине настроек)"_q
 						.arg(appliedFromFile);
 				}
 				if (status == QProcess::NormalExit && code == 0) {
@@ -1606,9 +1606,9 @@ bool AiChatSend(
 			if (ok) {
 				auto notes = QStringList();
 				if (const auto applied = TryApplyConfigFromAi(answer); applied > 0) {
-					notes.push_back(u"✓ Применено настроек MawGram: %1 (можно откатить командой «откати настройки»)"_q.arg(applied));
+					notes.push_back(u"✓ Применено настроек ByAzen: %1 (можно откатить командой «откати настройки»)"_q.arg(applied));
 					if (*ctrlAlive) {
-						controller->showToast(u"ИИ применил %1 настроек MawGram"_q.arg(applied));
+						controller->showToast(u"ИИ применил %1 настроек ByAzen"_q.arg(applied));
 					}
 				}
 				if (*ctrlAlive) {

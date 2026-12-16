@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Packages MawGram-linux-x64.tar.gz inside the tdesktop centos_env container.
+# Packages ByAzen-linux-x64.tar.gz inside the tdesktop centos_env container.
 #
-# Layout of the archive (MawGram/ is the top-level directory):
-#   MawGram                      main binary, DT_RUNPATH = $ORIGIN/python311/lib:$ORIGIN/lib
-#   MawGram.png                  icon
+# Layout of the archive (ByAzen/ is the top-level directory):
+#   ByAzen                      main binary, DT_RUNPATH = $ORIGIN/python311/lib:$ORIGIN/lib
+#   ByAzen.png                  icon
 #   lib/                         extra shared libs the binary needs (libpcre, ...)
-#   python/extera, python/tgws   MawGram plugin host + tg-ws-proxy sources
+#   python/extera, python/tgws   ByAzen plugin host + tg-ws-proxy sources
 #   python/site-packages         symlink -> python311/lib/python3.11/site-packages
 #   python311/bin/python3        bundled interpreter (used by tg-ws-proxy)
 #   python311/lib/               REAL libpython3.11.so.1.0 + every non-glibc dependency of
@@ -17,26 +17,26 @@ set -euo pipefail
 SRC="${SRC:-/usr/src/tdesktop}"
 OUT="$SRC/out"
 STAGE_ROOT="$OUT/linux_stage"
-STAGE="$STAGE_ROOT/MawGram"
+STAGE="$STAGE_ROOT/ByAzen"
 PYROOT="$STAGE/python311"
 PYLIB="$PYROOT/lib"
-TARBALL="$OUT/MawGram-linux-x64.tar.gz"
+TARBALL="$OUT/ByAzen-linux-x64.tar.gz"
 
 log() { echo "==> $*"; }
 die() { echo "ERROR: $*" >&2; exit 1; }
 
 # --- locate the freshly built binary -------------------------------------
 BIN=""
-for candidate in "$OUT/Release/MawGram" "$OUT/MawGram" "$OUT/Release/Telegram" "$OUT/Telegram"; do
+for candidate in "$OUT/Release/ByAzen" "$OUT/ByAzen" "$OUT/Release/Telegram" "$OUT/Telegram"; do
 	if [ -f "$candidate" ] && [ -x "$candidate" ]; then
 		BIN="$candidate"
 		break
 	fi
 done
 if [ -z "$BIN" ]; then
-	BIN="$(find "$OUT" -maxdepth 3 -type f \( -name MawGram -o -name Telegram \) -perm -u+x | head -n 1)"
+	BIN="$(find "$OUT" -maxdepth 3 -type f \( -name ByAzen -o -name Telegram \) -perm -u+x | head -n 1)"
 fi
-[ -n "$BIN" ] || die "built MawGram binary not found under $OUT"
+[ -n "$BIN" ] || die "built ByAzen binary not found under $OUT"
 log "Binary: $BIN"
 
 # --- patchelf (from PyPI, no system package needed) ----------------------
@@ -51,11 +51,11 @@ rm -rf "$STAGE_ROOT"
 mkdir -p "$STAGE/python/extera" "$STAGE/python/tgws" "$STAGE/lib" \
 	"$PYROOT/bin" "$PYLIB"
 
-cp "$BIN" "$STAGE/MawGram"
-strip --strip-unneeded "$STAGE/MawGram" || true
-chmod 755 "$STAGE/MawGram"
+cp "$BIN" "$STAGE/ByAzen"
+strip --strip-unneeded "$STAGE/ByAzen" || true
+chmod 755 "$STAGE/ByAzen"
 
-cp "$SRC/Telegram/Resources/art/logo_256.png" "$STAGE/MawGram.png"
+cp "$SRC/Telegram/Resources/art/logo_256.png" "$STAGE/ByAzen.png"
 cp -a "$SRC/Telegram/SourceFiles/extera/python/." "$STAGE/python/extera/"
 rm -rf "$STAGE/python/extera/tgws_lib"   # Windows-only .pyd files
 cp -a "$SRC/Telegram/SourceFiles/extera/tgws/." "$STAGE/python/tgws/"
@@ -158,10 +158,10 @@ log "Verifying"
 [ -f "$PYLIB/$NEEDED_PY" ] && [ ! -L "$PYLIB/$NEEDED_PY" ] \
 	|| die "$NEEDED_PY must be a regular file"
 
-runpath() { readelf -d "$STAGE/MawGram" | grep -E '\((RUNPATH|RPATH)\)' || true; }
+runpath() { readelf -d "$STAGE/ByAzen" | grep -E '\((RUNPATH|RPATH)\)' || true; }
 if ! runpath | grep -qF '$ORIGIN/python311/lib'; then
 	log "RUNPATH is missing \$ORIGIN/python311/lib, fixing with patchelf"
-	patchelf --set-rpath '$ORIGIN/python311/lib:$ORIGIN/lib' "$STAGE/MawGram"
+	patchelf --set-rpath '$ORIGIN/python311/lib:$ORIGIN/lib' "$STAGE/ByAzen"
 fi
 runpath | grep -qF '$ORIGIN/python311/lib' || die "RUNPATH still lacks \$ORIGIN/python311/lib"
 runpath | grep -q 'RUNPATH' || die "expected DT_RUNPATH"
@@ -174,6 +174,6 @@ env -i "$PYROOT/bin/python3" -I -c \
 # --- archive ---------------------------------------------------------------
 log "Creating $TARBALL"
 rm -f "$TARBALL"
-tar -czf "$TARBALL" -C "$STAGE_ROOT" MawGram
+tar -czf "$TARBALL" -C "$STAGE_ROOT" ByAzen
 ls -lh "$TARBALL"
 sha256sum "$TARBALL"

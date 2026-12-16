@@ -584,7 +584,7 @@ QImage TelegramLogoImage() {
 		QImage::Format_ARGB32_Premultiplied);
 	result.fill(Qt::transparent);
 	result.setDevicePixelRatio(dpr);
-	static const auto logo = QImage(u":/gui/art/mawgram.png"_q);
+	static const auto logo = QImage(u":/gui/art/byazen.png"_q);
 	{
 		auto p = QPainter(&result);
 		auto hq = PainterHighQualityEnabler(p);

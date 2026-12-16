@@ -1,4 +1,4 @@
-# Contributing to MawGram
+# Contributing to ByAzen
 
 ## Before you open a PR
 

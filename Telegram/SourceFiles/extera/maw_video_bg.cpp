@@ -1792,7 +1792,7 @@ public:
 			req.setAttribute(
 				QNetworkRequest::RedirectPolicyAttribute,
 				QNetworkRequest::NoLessSafeRedirectPolicy);
-			req.setHeader(QNetworkRequest::UserAgentHeader, u"Mozilla/5.0 MawGram"_q);
+			req.setHeader(QNetworkRequest::UserAgentHeader, u"Mozilla/5.0 ByAzen"_q);
 
 			const auto reply = Extera::SharedNetworkManager()->get(req);
 			_activeReply = reply;
@@ -4231,7 +4231,7 @@ void ShowPerChatManagerBox(not_null<Window::SessionController*> controller) {
 
 void ShowSettingsBox(not_null<Window::SessionController*> controller) {
 	controller->show(Box([=](not_null<Ui::GenericBox*> box) {
-		box->setTitle(rpl::single(u"Студия обоев MawGram"_q));
+		box->setTitle(rpl::single(u"Студия обоев ByAzen"_q));
 		box->setWidth(st::boxWideWidth);
 
 		const auto content = box->verticalLayout();

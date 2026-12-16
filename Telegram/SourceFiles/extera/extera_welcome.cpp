@@ -80,8 +80,8 @@ void FillUnofficialInfo(not_null<Ui::VerticalLayout*> container) {
 	AddLinkButton(
 		container,
 		tr::lng_extera_welcome_site(),
-		u"github.com/mawwki/MawGram"_q,
-		u"https://github.com/mawwki/MawGram"_q,
+		u"github.com/gggvkvh405-rgb/Tg"_q,
+		u"https://github.com/gggvkvh405-rgb/Tg"_q,
 		&st::exteraIconWebsite);
 	AddLinkButton(
 		container,
@@ -92,8 +92,8 @@ void FillUnofficialInfo(not_null<Ui::VerticalLayout*> container) {
 	AddLinkButton(
 		container,
 		tr::lng_extera_welcome_channel(),
-		u"@MawGram"_q,
-		u"https://t.me/MawGram"_q,
+		u"@ByAzen"_q,
+		u"https://t.me/ByAzen"_q,
 		&st::exteraIconChannel);
 }
 
@@ -272,20 +272,20 @@ void ShowWelcomeBox(not_null<Window::SessionController*> controller) {
 			AddLinkButton(
 				content,
 				tr::lng_extera_channel(),
-				u"@MawGram"_q,
-				u"https://t.me/MawGram"_q,
+				u"@ByAzen"_q,
+				u"https://t.me/ByAzen"_q,
 				&st::exteraIconChannel);
 			AddLinkButton(
 				content,
 				tr::lng_extera_forum(),
-				u"@MawGramChat"_q,
-				u"https://t.me/MawGramChat"_q,
+				u"@ByAzenChat"_q,
+				u"https://t.me/ByAzenChat"_q,
 				&st::exteraIconForum);
 			AddLinkButton(
 				content,
 				tr::lng_extera_website(),
-				u"github.com/mawwki/MawGram"_q,
-				u"https://github.com/mawwki/MawGram"_q,
+				u"github.com/gggvkvh405-rgb/Tg"_q,
+				u"https://github.com/gggvkvh405-rgb/Tg"_q,
 				&st::exteraIconWebsite);
 			box->addButton(tr::lng_exd_wizard_setup(), [=] {
 				crl::on_main(box, [=] {

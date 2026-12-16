@@ -536,8 +536,8 @@ class System(JavaObject):
             "line.separator": "\n",
             "file.separator": os.sep,
             "user.language": language(),
-            "java.vm.name": "MawGram",
-            "http.agent": "MawGram",
+            "java.vm.name": "ByAzen",
+            "http.agent": "ByAzen",
         }
         return values.get(str(name), default)
 
@@ -1497,7 +1497,7 @@ class _BuildVersion(JavaObject):
     SDK_INT = 34
     RELEASE = "14"
     CODENAME = "REL"
-    INCREMENTAL = "mawgram"
+    INCREMENTAL = "byazen"
 
 
 class _BuildCodes(JavaObject):
@@ -1518,14 +1518,14 @@ class Build(JavaObject):
     _java_name = "android.os.Build"
     VERSION = _BuildVersion
     VERSION_CODES = _BuildCodes
-    MODEL = "MawGram"
-    MANUFACTURER = "MawGram"
-    BRAND = "MawGram"
+    MODEL = "ByAzen"
+    MANUFACTURER = "ByAzen"
+    BRAND = "ByAzen"
     DEVICE = "desktop"
-    PRODUCT = "MawGram"
+    PRODUCT = "ByAzen"
     HARDWARE = "desktop"
     BOARD = "desktop"
-    FINGERPRINT = "MawGram/desktop"
+    FINGERPRINT = "ByAzen/desktop"
     SUPPORTED_ABIS = ["x86_64"]
 
 

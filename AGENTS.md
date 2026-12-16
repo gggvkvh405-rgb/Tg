@@ -1,12 +1,12 @@
-# MawGram — Инструкция для разработки (AGENTS.md)
+# ByAzen — Инструкция для разработки (AGENTS.md)
 
-Краткий гайд по архитектуре, сборке, UI-системе, обновлениям и известным граблям проекта **MawGram** (форк Telegram Desktop / exDesktop на C++/Qt6).
+Краткий гайд по архитектуре, сборке, UI-системе, обновлениям и известным граблям проекта **ByAzen** (форк Telegram Desktop / exDesktop на C++/Qt6).
 
 ---
 
 ## 1. Репозитории и сабмодули
 
-- **Основной репозиторий**: `github` → `https://github.com/mawwki/MawGram.git` (ветка `main`).
+- **Основной репозиторий**: `github` → `https://github.com/gggvkvh405-rgb/Tg.git` (ветка `main`).
 - **UI-сабмодуль (`Telegram/lib_ui`)**: `mawwki` → `https://github.com/mawwki/lib_ui.git` (ветка `main`).
 - **Порядок пуша при изменениях в `lib_ui`**:
   1. Сначала закоммитить и запушить `Telegram/lib_ui`:
@@ -26,17 +26,17 @@
   ```powershell
   cmake --build out --config Release --target Telegram -- /m
   ```
-- В `Telegram/CMakeLists.txt` (`output_name = "MawGram"`) итоговый файл собирается напрямую в **`out\Release\MawGram.exe`**.
-- **Перед сборкой**: убедись, что `MawGram.exe` закрыт, иначе линкер не сможет перезаписать файл.
+- В `Telegram/CMakeLists.txt` (`output_name = "ByAzen"`) итоговый файл собирается напрямую в **`out\Release\ByAzen.exe`**.
+- **Перед сборкой**: убедись, что `ByAzen.exe` закрыт, иначе линкер не сможет перезаписать файл.
 - **Быстрые инкрементальные сборки**: старайся не трогать широко включаемые заголовки (`Telegram/lib_ui/ui/style/style_core.h` и т.п.) без необходимости — правка `.h` в `lib_ui` вызывает полную перекомпиляцию всех ~1500 файлов `Telegram`, тогда как правка `.cpp` пересобирает только изменённый файл + линковку (~3–5 мин).
-- **Если сборка/линковка оборвалась посередине**: удали `out\Telegram\Telegram.dir\Release\Telegram.tlog\link*.tlog` и `out\Release\MawGram.ilk`, иначе MSBuild может пропустить `link.exe` и оставить битый/обрезанный `.exe`.
+- **Если сборка/линковка оборвалась посередине**: удали `out\Telegram\Telegram.dir\Release\Telegram.tlog\link*.tlog` и `out\Release\ByAzen.ilk`, иначе MSBuild может пропустить `link.exe` и оставить битый/обрезанный `.exe`.
 
 ---
 
 ## 3. Архитектура тем и UI (`Glass + MD3E`, `MD3E`, `baseMD3`, `Telegram`)
 
 ### Режимы стиля (`Telegram/SourceFiles/extera/maw_glass.h/.cpp` + `extera_config.cpp`)
-Переключатель из 4 режимов в **Настройки → MawGram Glass & MD3E**:
+Переключатель из 4 режимов в **Настройки → ByAzen Glass & MD3E**:
 1. **`Glass + MD3E`**: `maw_glass = true`, `md3 = true`, `maw_base_md3 = false`.
 2. **`MD3E`**: `maw_glass = false`, `md3 = true`, `maw_base_md3 = false` (`Maw::Glass::Md3ExpressiveMode() == true`).
 3. **`baseMD3`** (стиль из беты 0.5): `maw_glass = false`, `md3 = true`, `maw_base_md3 = true` (`Maw::Glass::BaseMd3Mode() == true`).
@@ -64,7 +64,7 @@
   - Слайдеры: `MediaSlider` (`ui/widgets/continuous_sliders.cpp`) — динамический `primary`, точка конца трека, волнистый (squiggly) трек для горизонтальных медиа-ползунков.
   - Кнопка отправки: `SendButton::paintSend` (`ui/controls/send_button.cpp`) — MD3E-сквиркл FAB, морфящийся в круг при наведении.
   - Навигация слева: `window/window_filters_menu.cpp` — активный пункт в форме 10-лепестковой «печеньки» (`ScallopedCookiePath`).
-- **Логотип MawGram**: ресурсы лежат в `Telegram/Resources/art/mawgram.png` и `logo_256.png` (`:/gui/art/mawgram.png`, `:/gui/art/logo_256.png`). Логотип в центре QR-кода входа задаётся в `Telegram/SourceFiles/intro/intro_qr.cpp` (`TelegramLogoImage()`).
+- **Логотип ByAzen**: ресурсы лежат в `Telegram/Resources/art/byazen.png` и `logo_256.png` (`:/gui/art/byazen.png`, `:/gui/art/logo_256.png`). Логотип в центре QR-кода входа задаётся в `Telegram/SourceFiles/intro/intro_qr.cpp` (`TelegramLogoImage()`).
 
 ---
 
@@ -82,10 +82,10 @@
 ## 5. Система обновлений и релизы
 
 - Реализация: `Telegram/SourceFiles/extera/extera_update.cpp` + UI в `Telegram/SourceFiles/extera/exd_update_box.cpp`.
-- Источник: GitHub Releases `https://api.github.com/repos/mawwki/MawGram/releases`.
+- Источник: GitHub Releases `https://api.github.com/repos/gggvkvh405-rgb/Tg/releases`.
 - **Автоопределение типа установки**:
-  - Если есть `unins000.exe` → качается `MawGram-setup-x64.exe` и запускается тихо в текущую папку (`/SILENT /CLOSEAPPLICATIONS /RESTARTAPPLICATIONS /DIR=<appDir>`).
-  - Если портативная сборка → качается `MawGram-portable-x64.zip` (потоково с проверкой `SHA-256`), запускается скрытый `apply_update.ps1`, который ждёт завершения процесса, обновляет файлы поверх и перезапускает клиент, **не трогая** `tdata/`, `extera_config.json`, `plugins/`, `log.txt`, `DebugLogs/`, `exd_crashes/`.
+  - Если есть `unins000.exe` → качается `ByAzen-setup-x64.exe` и запускается тихо в текущую папку (`/SILENT /CLOSEAPPLICATIONS /RESTARTAPPLICATIONS /DIR=<appDir>`).
+  - Если портативная сборка → качается `ByAzen-portable-x64.zip` (потоково с проверкой `SHA-256`), запускается скрытый `apply_update.ps1`, который ждёт завершения процесса, обновляет файлы поверх и перезапускает клиент, **не трогая** `tdata/`, `extera_config.json`, `plugins/`, `log.txt`, `DebugLogs/`, `exd_crashes/`.
 - **Правила публикации релизов на GitHub**:
-  - Прикреплять `MawGram-portable-x64.zip` и/или `MawGram-setup-x64.exe`.
+  - Прикреплять `ByAzen-portable-x64.zip` и/или `ByAzen-setup-x64.exe`.
   - Теги релизов должны монотонно возрастать (например `v7.4.4.10`, `v7.4.4.11` и т.д.). Установленный тег сохраняется в конфиге в ключе `maw_installed_tag`.

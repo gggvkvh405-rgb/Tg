@@ -744,7 +744,7 @@ void PaintFolderTabsPreview(QPainter &p, QRect frame) {
 }
 
 void PaintStickerPreview(QPainter &p, QRect frame, int value) {
-	static const auto image = QImage(u":/gui/art/mawgram.png"_q);
+	static const auto image = QImage(u":/gui/art/byazen.png"_q);
 	const auto skip = st::exteraPreviewSkip;
 	const auto side = HistoryView::Sticker::Size().width();
 	const auto bubble = QRectF(
@@ -989,8 +989,8 @@ void AddSupportSteps(not_null<Ui::GenericBox*> box) {
 		tr::lng_exd_support_step1_text(
 			lt_link,
 			rpl::single(Ui::Text::Link(
-				u"@MawGram_bot"_q,
-				u"https://t.me/MawGram_bot?start=support"_q)),
+				u"@ByAzen_bot"_q,
+				u"https://t.me/ByAzen_bot?start=support"_q)),
 			tr::marked));
 	step(
 		&st::menuIconPhoto,
@@ -998,8 +998,8 @@ void AddSupportSteps(not_null<Ui::GenericBox*> box) {
 		tr::lng_exd_support_step2_text(
 			lt_user,
 			rpl::single(Ui::Text::Link(
-				u"@MawGram_bot"_q,
-				u"https://t.me/MawGram_bot?start=support"_q)),
+				u"@ByAzen_bot"_q,
+				u"https://t.me/ByAzen_bot?start=support"_q)),
 			tr::marked));
 	step(
 		&st::menuIconPremium,
@@ -1107,7 +1107,7 @@ void ShowBadgeInfoBox(not_null<Window::SessionController*> controller) {
 
 		box->addButton(tr::lng_exd_badge_contact(), [=] {
 			UrlClickHandler::Open(
-				u"https://t.me/MawGram_bot?start=support"_q);
+				u"https://t.me/ByAzen_bot?start=support"_q);
 			box->closeBox();
 		});
 	}));
@@ -3620,7 +3620,7 @@ void PartOther0(SectionBuilder &builder) {
 			.keywords = { u"onboarding"_q, u"wizard"_q, u"komaru"_q, u"мастер"_q, u"настройка"_q, u"комару"_q },
 		});
 	});
-	AddAbout(builder, rpl::single(u"Откроет 3D-карусель первичной настройки MawGram: стиль, 25 HD-обоев, акцент, масштаб, аватарки, иконку, анимации и панели."_q));
+	AddAbout(builder, rpl::single(u"Откроет 3D-карусель первичной настройки ByAzen: стиль, 25 HD-обоев, акцент, масштаб, аватарки, иконку, анимации и панели."_q));
 
 	builder.addSkip();
 	builder.addSubsectionTitle(tr::lng_exd_badge_title());
@@ -3887,22 +3887,22 @@ void PartMain2(SectionBuilder &builder) {
 			builder,
 			u"channel"_q,
 			tr::lng_extera_channel(),
-			u"@MawGram"_q,
-			u"https://t.me/MawGram"_q,
+			u"@ByAzen"_q,
+			u"https://t.me/ByAzen"_q,
 			{ &st::exteraIconChannel });
 		AddLink(
 			builder,
 			u"forum"_q,
 			tr::lng_extera_forum(),
-			u"@MawGramChat"_q,
-			u"https://t.me/MawGramChat"_q,
+			u"@ByAzenChat"_q,
+			u"https://t.me/ByAzenChat"_q,
 			{ &st::exteraIconForum });
 		AddLink(
 			builder,
 			u"website"_q,
 			tr::lng_extera_website(),
-			u"github.com/mawwki/MawGram"_q,
-			u"https://github.com/mawwki/MawGram"_q,
+			u"github.com/gggvkvh405-rgb/Tg"_q,
+			u"https://github.com/gggvkvh405-rgb/Tg"_q,
 			{ &st::exteraIconWebsite });
 	});
 }
@@ -4711,7 +4711,7 @@ void PartPluginsLinks(SectionBuilder &builder) {
 			u"plugins_docs"_q,
 			tr::lng_extera_plugins_docs(),
 			QString(),
-			u"https://github.com/mawwki/MawGram/docs/"_q,
+			u"https://github.com/gggvkvh405-rgb/Tg/docs/"_q,
 			{ &st::menuIconFaq });
 		for (const auto &source : Extera::PluginTrust::Sources()) {
 			if (source.id == 2189715950ULL
@@ -4831,8 +4831,8 @@ void BuildAiChat(SectionBuilder &builder) {
 					u"Kimi (Moonshot AI)"_q,
 					u"OpenRouter Free (DeepSeek V3)"_q,
 					isRu
-						? u"OpenCode CLI (Агент MawGram)"_q
-						: u"OpenCode CLI (MawGram Agent)"_q,
+						? u"OpenCode CLI (Агент ByAzen)"_q
+						: u"OpenCode CLI (ByAzen Agent)"_q,
 				};
 			};
 			const auto optionText = [=](int index) {
@@ -5996,7 +5996,7 @@ void SendBadgeCommand(
 			Extera::RefreshBadges();
 		});
 	};
-	const auto username = u"MawGram_bot"_q;
+	const auto username = u"ByAzen_bot"_q;
 	if (const auto bot = session->data().peerByUsername(username)) {
 		send(bot);
 		return;
@@ -6302,7 +6302,7 @@ void ShowExteraBadgeBox(
 				[=] {
 					box->closeBox();
 					UrlClickHandler::Open(
-						u"https://t.me/MawGram_bot?start=support"_q);
+						u"https://t.me/ByAzen_bot?start=support"_q);
 				});
 		}
 		buttons->widthValue() | rpl::on_next([=](int width) {

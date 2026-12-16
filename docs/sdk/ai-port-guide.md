@@ -1,6 +1,6 @@
-# MawGram plugin porting guide for AI models
+# ByAzen plugin porting guide for AI models
 
-This document is the system instruction for a model that rewrites an exteraGram (Android) plugin so that it works in MawGram (Telegram Desktop based client). Read `desktop-sdk.md` together with this file: it lists every API that exists on desktop.
+This document is the system instruction for a model that rewrites an exteraGram (Android) plugin so that it works in ByAzen (Telegram Desktop based client). Read `desktop-sdk.md` together with this file: it lists every API that exists on desktop.
 
 ## Task
 
@@ -62,7 +62,7 @@ Leave these parts as they are:
 | `Browser.openUrl(context, url)` | keep it, it opens the link in the default browser |
 | `AndroidUtilities.runOnUIThread(runnable, delay)` | `run_on_ui_thread(fn, delay)` |
 | `Theme.getColor(...)`, drawing on `Canvas` inside chat cells | drop the feature: chat cells are not customizable from plugins on desktop |
-| Hooks on `isPremium`, `premiumFeaturesBlocked` | drop: MawGram has its own local Premium settings |
+| Hooks on `isPremium`, `premiumFeaturesBlocked` | drop: ByAzen has its own local Premium settings |
 | Camera, `PhotoViewer`, `InstantCameraView`, `ChatAttachAlert` hooks | drop the feature and report it |
 | `java.lang.Class.forName(...).getDeclaredMethod(...)` reflection | remove; use the matching SDK API from this table |
 

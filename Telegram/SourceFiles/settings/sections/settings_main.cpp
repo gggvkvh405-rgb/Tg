@@ -403,7 +403,7 @@ void BuildSectionButtons(SectionBuilder &builder) {
 		.title = tr::lng_extera_title(),
 		.icon = { &st::exteraIconLogo },
 		.onClick = [=] { showOther(ExteraId()); },
-		.keywords = { u"mawgram"_q },
+		.keywords = { u"byazen"_q },
 	});
 	if (Extera::Bool(u"ai_chat_main"_q)) {
 		const auto ai = builder.addButton({

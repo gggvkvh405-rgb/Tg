@@ -1,10 +1,10 @@
-# MawGram — Optimization of RAM Consumption (final report draft)
+# ByAzen — Optimization of RAM Consumption (final report draft)
 
 Status: implementation complete for M1–M5; Release build and final before/after
 verification in progress. This file is updated with final numbers once
 `scripts/benchmark_memory.ps1` finishes on the rebuilt binary.
 
-## 1. Baseline (unmodified `out\Release\MawGram.exe`, 2026-12-15)
+## 1. Baseline (unmodified `out\Release\ByAzen.exe`, 2026-12-15)
 
 Source: `TEST_READY.md`, `scripts/benchmark_memory.ps1`, `.agents/teamwork/e2e_test_writer_1/`.
 
@@ -55,10 +55,10 @@ No visual mode, animation or plugin feature was disabled. All cached data is
 regenerable from disk or in-memory sources; no file under `tdata/`, `plugins/`,
 `extera_config.json` or logs was modified. No remote push was performed.
 
-## 4. Final measurements (rebuilt `out\Release\MawGram.exe`, 2026-12-15)
+## 4. Final measurements (rebuilt `out\Release\ByAzen.exe`, 2026-12-15)
 
 Build: `cmake --build out --config Release --target Telegram` — **exit 0**,
-`MawGram.exe` 286,420,480 B, v7.4.4.1. (MSVC `/MP` had to be disabled for the
+`ByAzen.exe` 286,420,480 B, v7.4.4.1. (MSVC `/MP` had to be disabled for the
 local build environment; this is a build-harness workaround, not a source change.)
 
 ### 4.1 Isolated (`.agents/teamwork/final/post_isolated_final.*`)

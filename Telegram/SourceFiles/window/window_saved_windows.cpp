@@ -1086,7 +1086,7 @@ QString SavedWindows::shellTitle(
 		? st::wrap_rtl(session->user()->name())
 		: QString();
 	return name.isEmpty()
-		? (user.isEmpty() ? u"MawGram"_q : user)
+		? (user.isEmpty() ? u"ByAzen"_q : user)
 		: user.isEmpty()
 		? name
 		: (name + u" @ "_q + user);

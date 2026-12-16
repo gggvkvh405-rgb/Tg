@@ -1,12 +1,12 @@
 <div align="center">
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-ru-dark.svg?v=2"><img src="docs/readme/hero-ru-light.svg?v=2" width="100%" alt="MawGram — форк exDesktop"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-ru-dark.svg?v=2"><img src="docs/readme/hero-ru-light.svg?v=2" width="100%" alt="ByAzen — форк exDesktop"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/bar-ru-l-dark.svg?v=2"><img src="docs/readme/bar-ru-l-light.svg?v=2" width="15.980%" alt=""></picture><a href="https://github.com/mawwki/MawGram/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/bar-ru-1-dark.svg?v=2"><img src="docs/readme/bar-ru-1-light.svg?v=2" width="15.849%" alt="Релизы"></picture></a><a href="https://github.com/metawka/exDesktop"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/bar-ru-2-dark.svg?v=2"><img src="docs/readme/bar-ru-2-light.svg?v=2" width="19.015%" alt="exDesktop"></picture></a><a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/bar-ru-3-dark.svg?v=2"><img src="docs/readme/bar-ru-3-light.svg?v=2" width="17.077%" alt="GPL-3.0"></picture></a><a href="README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/bar-ru-4-dark.svg?v=2"><img src="docs/readme/bar-ru-4-light.svg?v=2" width="16.099%" alt="English"></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/bar-ru-r-dark.svg?v=2"><img src="docs/readme/bar-ru-r-light.svg?v=2" width="15.980%" alt=""></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/bar-ru-l-dark.svg?v=2"><img src="docs/readme/bar-ru-l-light.svg?v=2" width="15.980%" alt=""></picture><a href="https://github.com/gggvkvh405-rgb/Tg/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/bar-ru-1-dark.svg?v=2"><img src="docs/readme/bar-ru-1-light.svg?v=2" width="15.849%" alt="Релизы"></picture></a><a href="https://github.com/metawka/exDesktop"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/bar-ru-2-dark.svg?v=2"><img src="docs/readme/bar-ru-2-light.svg?v=2" width="19.015%" alt="exDesktop"></picture></a><a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/bar-ru-3-dark.svg?v=2"><img src="docs/readme/bar-ru-3-light.svg?v=2" width="17.077%" alt="GPL-3.0"></picture></a><a href="README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/bar-ru-4-dark.svg?v=2"><img src="docs/readme/bar-ru-4-light.svg?v=2" width="16.099%" alt="English"></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/bar-ru-r-dark.svg?v=2"><img src="docs/readme/bar-ru-r-light.svg?v=2" width="15.980%" alt=""></picture>
 
-<a href="https://github.com/mawwki/MawGram/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/github/v/release/mawwki/MawGram?include_prereleases&style=for-the-badge&label=%D0%92%D0%B5%D1%80%D1%81%D0%B8%D1%8F&labelColor=282b30&color=4b515c"><img src="https://img.shields.io/github/v/release/mawwki/MawGram?include_prereleases&style=for-the-badge&label=%D0%92%D0%B5%D1%80%D1%81%D0%B8%D1%8F&labelColor=eff1f3&color=3f444c" alt="Версия"></picture></a>&nbsp;<a href="https://github.com/mawwki/MawGram/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/github/downloads/mawwki/MawGram/total?style=for-the-badge&label=%D0%97%D0%B0%D0%B3%D1%80%D1%83%D0%B7%D0%BA%D0%B8&labelColor=282b30&color=4b515c"><img src="https://img.shields.io/github/downloads/mawwki/MawGram/total?style=for-the-badge&label=%D0%97%D0%B0%D0%B3%D1%80%D1%83%D0%B7%D0%BA%D0%B8&labelColor=eff1f3&color=3f444c" alt="Загрузки"></picture></a>&nbsp;<a href="https://github.com/mawwki/MawGram/stargazers"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/github/stars/mawwki/MawGram?style=for-the-badge&label=%D0%97%D0%B2%D1%91%D0%B7%D0%B4%D1%8B&labelColor=282b30&color=4b515c"><img src="https://img.shields.io/github/stars/mawwki/MawGram?style=for-the-badge&label=%D0%97%D0%B2%D1%91%D0%B7%D0%B4%D1%8B&labelColor=eff1f3&color=3f444c" alt="Звёзды"></picture></a>&nbsp;<a href="https://github.com/mawwki/MawGram/actions/workflows/linux-build.yml"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/github/actions/workflow/status/mawwki/MawGram/linux-build.yml?style=for-the-badge&label=Linux%20CI&labelColor=282b30&color=4b515c"><img src="https://img.shields.io/github/actions/workflow/status/mawwki/MawGram/linux-build.yml?style=for-the-badge&label=Linux%20CI&labelColor=eff1f3&color=3f444c" alt="Linux CI"></picture></a>
+<a href="https://github.com/gggvkvh405-rgb/Tg/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/github/v/release/gggvkvh405-rgb/Tg?include_prereleases&style=for-the-badge&label=%D0%92%D0%B5%D1%80%D1%81%D0%B8%D1%8F&labelColor=282b30&color=4b515c"><img src="https://img.shields.io/github/v/release/gggvkvh405-rgb/Tg?include_prereleases&style=for-the-badge&label=%D0%92%D0%B5%D1%80%D1%81%D0%B8%D1%8F&labelColor=eff1f3&color=3f444c" alt="Версия"></picture></a>&nbsp;<a href="https://github.com/gggvkvh405-rgb/Tg/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/github/downloads/gggvkvh405-rgb/Tg/total?style=for-the-badge&label=%D0%97%D0%B0%D0%B3%D1%80%D1%83%D0%B7%D0%BA%D0%B8&labelColor=282b30&color=4b515c"><img src="https://img.shields.io/github/downloads/gggvkvh405-rgb/Tg/total?style=for-the-badge&label=%D0%97%D0%B0%D0%B3%D1%80%D1%83%D0%B7%D0%BA%D0%B8&labelColor=eff1f3&color=3f444c" alt="Загрузки"></picture></a>&nbsp;<a href="https://github.com/gggvkvh405-rgb/Tg/stargazers"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/github/stars/gggvkvh405-rgb/Tg?style=for-the-badge&label=%D0%97%D0%B2%D1%91%D0%B7%D0%B4%D1%8B&labelColor=282b30&color=4b515c"><img src="https://img.shields.io/github/stars/gggvkvh405-rgb/Tg?style=for-the-badge&label=%D0%97%D0%B2%D1%91%D0%B7%D0%B4%D1%8B&labelColor=eff1f3&color=3f444c" alt="Звёзды"></picture></a>&nbsp;<a href="https://github.com/gggvkvh405-rgb/Tg/actions/workflows/linux-build.yml"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/github/actions/workflow/status/gggvkvh405-rgb/Tg/linux-build.yml?style=for-the-badge&label=Linux%20CI&labelColor=282b30&color=4b515c"><img src="https://img.shields.io/github/actions/workflow/status/gggvkvh405-rgb/Tg/linux-build.yml?style=for-the-badge&label=Linux%20CI&labelColor=eff1f3&color=3f444c" alt="Linux CI"></picture></a>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/about-ru-dark.svg?v=2"><img src="docs/readme/about-ru-light.svg?v=2" width="100%" alt="Главное в MawGram"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/about-ru-dark.svg?v=2"><img src="docs/readme/about-ru-light.svg?v=2" width="100%" alt="Главное в ByAzen"></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/hdr-screens-ru-dark.svg?v=2"><img src="docs/readme/hdr-screens-ru-light.svg?v=2" width="100%" alt="Скриншоты и режимы стиля"></picture>
 
@@ -22,16 +22,18 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/wave-dark.svg?v=2"><img src="docs/readme/wave-light.svg?v=2" width="100%" alt=""></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/install-ru-dark.svg?v=2"><img src="docs/readme/install-ru-light.svg?v=2" width="100%" alt="Установка MawGram"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/install-ru-dark.svg?v=2"><img src="docs/readme/install-ru-light.svg?v=2" width="100%" alt="Установка ByAzen"></picture>
 
-<a href="https://github.com/mawwki/MawGram/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/btn-download-ru-dark.svg?v=2"><img src="docs/readme/btn-download-ru-light.svg?v=2" width="auto" alt="Скачать для Windows"></picture></a>&nbsp;&nbsp;<a href="https://github.com/mawwki/MawGram/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/btn-releases-ru-dark.svg?v=2"><img src="docs/readme/btn-releases-ru-light.svg?v=2" width="auto" alt="Все релизы"></picture></a>
+<a href="https://github.com/gggvkvh405-rgb/Tg/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/btn-download-ru-dark.svg?v=2"><img src="docs/readme/btn-download-ru-light.svg?v=2" width="auto" alt="Скачать для Windows"></picture></a>&nbsp;&nbsp;<a href="https://github.com/gggvkvh405-rgb/Tg/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/btn-releases-ru-dark.svg?v=2"><img src="docs/readme/btn-releases-ru-light.svg?v=2" width="auto" alt="Все релизы"></picture></a>
 
 </div>
+
+**ByAzen** — собственный мод на основе [MawGram](https://github.com/mawwki/MawGram) (форк [exDesktop](https://github.com/metawka/exDesktop) и Telegram Desktop). Исходный код распространяется по лицензии GPL-3.0.
 
 **Установка на Linux (x86_64) и macOS одной командой:**
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/mawwki/MawGram/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/gggvkvh405-rgb/Tg/main/install.sh | sh
 ```
 
 <details>
@@ -41,11 +43,11 @@ curl -fsSL https://raw.githubusercontent.com/mawwki/MawGram/main/install.sh | sh
 
 - Тихая установка со значениями по умолчанию:
   ```sh
-  curl -fsSL https://raw.githubusercontent.com/mawwki/MawGram/main/install.sh | sh -s -- --yes
+  curl -fsSL https://raw.githubusercontent.com/gggvkvh405-rgb/Tg/main/install.sh | sh -s -- --yes
   ```
 - Доступные флаги:
   - `--yes` (`-y`) — неинтерактивная установка без вопросов
-  - `--prefix=DIR` — указать каталог установки (по умолчанию `~/.local/share/MawGram/app` на Linux, `/Applications` на macOS)
+  - `--prefix=DIR` — указать каталог установки (по умолчанию `~/.local/share/ByAzen/app` на Linux, `/Applications` на macOS)
   - `--menu` / `--no-menu` — добавить или пропустить ярлык в меню приложений (Linux)
   - `--ayu` / `--no-ayu` — включить или отключить функции AyuGram при установке
   - `--tgws` / `--no-tgws` — установить или пропустить зависимости `tg-ws-proxy` (macOS; в Linux-сборке встроенный Python 3.11 уже включает их)
@@ -97,16 +99,16 @@ cmake --build build --target Telegram
 **Gentoo**
 
 ```bash
-emerge net-im/mawgram
+emerge net-im/byazen
 ```
 
 **Среда Python для плагинов**
 
-Файлы среды копируются в `/usr/share/MawGram/python/extera/` или лежат рядом с программой в `python/extera/`:
+Файлы среды копируются в `/usr/share/ByAzen/python/extera/` или лежат рядом с программой в `python/extera/`:
 
 ```bash
-sudo mkdir -p /usr/share/MawGram/python/extera
-sudo cp -r Telegram/SourceFiles/extera/python/* /usr/share/MawGram/python/extera/
+sudo mkdir -p /usr/share/ByAzen/python/extera
+sudo cp -r Telegram/SourceFiles/extera/python/* /usr/share/ByAzen/python/extera/
 ```
 
 </details>
@@ -128,7 +130,7 @@ python configure.py x64 -D TDESKTOP_API_ID=YOUR_API_ID -D TDESKTOP_API_HASH=YOUR
 cmake --build out --config Release --target Telegram
 ```
 
-Для работы плагинов нужна папка `python` рядом с `MawGram.exe`.
+Для работы плагинов нужна папка `python` рядом с `ByAzen.exe`.
 
 </details>
 
@@ -143,14 +145,14 @@ cmake --build out --config Release --target Telegram
 <details>
 <summary><b>Как переключить режим стиля (Glass + MD3E, MD3E, baseMD3, Telegram)?</b></summary>
 
-Откройте **Настройки → MawGram Glass & MD3E** — там можно мгновенно переключить любой из 4 режимов интерфейса и выбрать акцентный цвет с автоматической генерацией тональной палитры Material 3 Expressive.
+Откройте **Настройки → ByAzen Glass & MD3E** — там можно мгновенно переключить любой из 4 режимов интерфейса и выбрать акцентный цвет с автоматической генерацией тональной палитры Material 3 Expressive.
 
 </details>
 
 <details>
 <summary><b>Можно ли перенести <code>tdata</code> из Telegram Desktop или exDesktop?</b></summary>
 
-Да. Просто скопируйте папку `tdata/` рядом с `MawGram.exe` (в портативной сборке) или в рабочий каталог данных. Настройки самого MawGram хранятся отдельно в `extera_config.json` и не конфликтуют со стандартным клиентом.
+Да. Просто скопируйте папку `tdata/` рядом с `ByAzen.exe` (в портативной сборке) или в рабочий каталог данных. Настройки самого ByAzen хранятся отдельно в `extera_config.json` и не конфликтуют со стандартным клиентом.
 
 </details>
 
@@ -164,7 +166,7 @@ cmake --build out --config Release --target Telegram
 <details>
 <summary><b>Как работают плагины и защита PluginGuard?</b></summary>
 
-MawGram поддерживает движок плагинов форматов `.plugin`, `.elyx` и `.eaf` (в активной доработке). Перед установкой каждый плагин проверяется локальной векторной моделью **PluginGuard**, а его разрешения и песочница настраиваются глобально в настройках плагинов.
+ByAzen поддерживает движок плагинов форматов `.plugin`, `.elyx` и `.eaf` (в активной доработке). Перед установкой каждый плагин проверяется локальной векторной моделью **PluginGuard**, а его разрешения и песочница настраиваются глобально в настройках плагинов.
 
 </details>
 
@@ -188,7 +190,7 @@ MawGram поддерживает движок плагинов форматов 
 - [exDesktop](https://github.com/metawka/exDesktop): parent project and client sources, GPL-3.0 with an OpenSSL linking exception
 - [Telegram Desktop](https://github.com/telegramdesktop/tdesktop): upstream client sources (base of exDesktop), GPL-3.0 with an OpenSSL linking exception
 - desktop-app libraries: [lib_base](https://github.com/desktop-app/lib_base), [lib_rpl](https://github.com/desktop-app/lib_rpl), [lib_crl](https://github.com/desktop-app/lib_crl), [lib_storage](https://github.com/desktop-app/lib_storage), [lib_tl](https://github.com/desktop-app/lib_tl), [lib_lottie](https://github.com/desktop-app/lib_lottie), [lib_spellcheck](https://github.com/desktop-app/lib_spellcheck), [lib_qr](https://github.com/desktop-app/lib_qr), [lib_webrtc](https://github.com/desktop-app/lib_webrtc), [lib_webview](https://github.com/desktop-app/lib_webview), [lib_translate](https://github.com/desktop-app/lib_translate), [cmake_helpers](https://github.com/desktop-app/cmake_helpers): GPL-3.0 with an OpenSSL linking exception
-- [lib_ui](https://github.com/mawwki/lib_ui): fork of [metawka/lib_ui](https://github.com/metawka/lib_ui) with MawGram changes, GPL-3.0 with an OpenSSL linking exception
+- [lib_ui](https://github.com/mawwki/lib_ui): fork of [metawka/lib_ui](https://github.com/metawka/lib_ui) with ByAzen changes, GPL-3.0 with an OpenSSL linking exception
 - [codegen](https://github.com/metawka/codegen): fork with exDesktop changes, GPL-3.0 with an OpenSSL linking exception
 - [Qt 6](https://github.com/qt/qtbase): LGPL-3.0 or GPL-3.0
 - [OpenSSL 3](https://github.com/openssl/openssl): Apache-2.0
@@ -253,10 +255,10 @@ MawGram поддерживает движок плагинов форматов 
 
 <div align="center">
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/comm-ru-l-dark.svg?v=2"><img src="docs/readme/comm-ru-l-light.svg?v=2" width="12.343%" alt=""></picture><a href="https://t.me/MawGram"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/comm-ru-1-dark.svg?v=2"><img src="docs/readme/comm-ru-1-light.svg?v=2" width="25.687%" alt="Канал MawGram"></picture></a><a href="https://t.me/MawGramChat"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/comm-ru-2-dark.svg?v=2"><img src="docs/readme/comm-ru-2-light.svg?v=2" width="23.575%" alt="Чат MawGram"></picture></a><a href="https://github.com/mawwki/MawGram/issues"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/comm-ru-3-dark.svg?v=2"><img src="docs/readme/comm-ru-3-light.svg?v=2" width="26.051%" alt="Сообщить о баге"></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/comm-ru-r-dark.svg?v=2"><img src="docs/readme/comm-ru-r-light.svg?v=2" width="12.343%" alt=""></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/comm-ru-l-dark.svg?v=2"><img src="docs/readme/comm-ru-l-light.svg?v=2" width="12.343%" alt=""></picture><a href="https://t.me/ByAzen"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/comm-ru-1-dark.svg?v=2"><img src="docs/readme/comm-ru-1-light.svg?v=2" width="25.687%" alt="Канал ByAzen"></picture></a><a href="https://t.me/ByAzenChat"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/comm-ru-2-dark.svg?v=2"><img src="docs/readme/comm-ru-2-light.svg?v=2" width="23.575%" alt="Чат ByAzen"></picture></a><a href="https://github.com/gggvkvh405-rgb/Tg/issues"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/comm-ru-3-dark.svg?v=2"><img src="docs/readme/comm-ru-3-light.svg?v=2" width="26.051%" alt="Сообщить о баге"></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/comm-ru-r-dark.svg?v=2"><img src="docs/readme/comm-ru-r-light.svg?v=2" width="12.343%" alt=""></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/wave-dark.svg?v=2"><img src="docs/readme/wave-light.svg?v=2" width="100%" alt=""></picture>
 
-<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/btn-license-dark.svg?v=2"><img src="docs/readme/btn-license-light.svg?v=2" width="auto" alt="GNU GPL-3.0"></picture></a>&nbsp;&nbsp;<a href="https://github.com/mawwki"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/btn-author-dark.svg?v=2"><img src="docs/readme/btn-author-light.svg?v=2" width="auto" alt="github.com/mawwki"></picture></a>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/btn-license-dark.svg?v=2"><img src="docs/readme/btn-license-light.svg?v=2" width="auto" alt="GNU GPL-3.0"></picture></a>&nbsp;&nbsp;<a href="https://github.com/gggvkvh405-rgb"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/btn-author-dark.svg?v=2"><img src="docs/readme/btn-author-light.svg?v=2" width="auto" alt="github.com/gggvkvh405-rgb"></picture></a>
 
 </div>

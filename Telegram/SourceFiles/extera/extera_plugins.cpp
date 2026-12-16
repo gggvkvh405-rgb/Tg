@@ -209,11 +209,11 @@ private:
 	if (QFile::exists(appData + u"extera/extera_host.py"_q)) {
 		return appData;
 	}
-	const auto localShare = QDir::homePath() + u"/.local/share/MawGram/python/"_q;
+	const auto localShare = QDir::homePath() + u"/.local/share/ByAzen/python/"_q;
 	if (QFile::exists(localShare + u"extera/extera_host.py"_q)) {
 		return localShare;
 	}
-	const auto systemShare = u"/usr/share/MawGram/python/"_q;
+	const auto systemShare = u"/usr/share/ByAzen/python/"_q;
 	if (QFile::exists(systemShare + u"extera/extera_host.py"_q)) {
 		return systemShare;
 	}
@@ -962,7 +962,7 @@ PyObject *NativeSbxPush(PyObject *self, PyObject *args) {
 	}
 	const auto value = QString::fromUtf8(owner);
 	if (value.isEmpty()) {
-		PyErr_SetString(SandboxPermissionError, "MawGram sandbox: invalid owner");
+		PyErr_SetString(SandboxPermissionError, "ByAzen sandbox: invalid owner");
 		return nullptr;
 	}
 	const auto token = SandboxToken();
@@ -1023,7 +1023,7 @@ PyObject *NativeSbxThreadEntry(PyObject *self, PyObject *args) {
 
 PyObject *SandboxGuardedCall(const char *event, PyObject *real, PyObject *args) {
 	if (!real) {
-		PyErr_SetString(SandboxPermissionError, "MawGram sandbox: not available");
+		PyErr_SetString(SandboxPermissionError, "ByAzen sandbox: not available");
 		return nullptr;
 	}
 	if (SandboxDepth == 0) {
@@ -2041,7 +2041,7 @@ PyObject *NativeSendRawRequest(PyObject *self, PyObject *args) {
 		crl::on_main([=] {
 			Call(u"request_callback"_q, QJsonObject{
 				{ u"id"_q, callback },
-				{ u"error"_q, u"REQUEST_BLOCKED_BY_MAWGRAM"_q },
+				{ u"error"_q, u"REQUEST_BLOCKED_BY_BYAZEN"_q },
 				{ u"code"_q, 403 },
 			});
 		});
@@ -3235,7 +3235,7 @@ std::optional<QString> UiHookText(
 
 namespace {
 
-[[nodiscard]] const QImage &BaseMawgramAvatarSource() {
+[[nodiscard]] const QImage &BaseByAzenAvatarSource() {
 	static const auto result = [] {
 		auto img = QImage(u":/gui/art/logo_256_no_margin.png"_q);
 		if (img.isNull()) {
@@ -3256,8 +3256,8 @@ namespace {
 	return result;
 }
 
-[[nodiscard]] QImage RenderTintedMawgramAvatar(float hueDeg, float sat) {
-	const auto &src = BaseMawgramAvatarSource();
+[[nodiscard]] QImage RenderTintedByAzenAvatar(float hueDeg, float sat) {
+	const auto &src = BaseByAzenAvatarSource();
 	if (src.isNull()) {
 		return {};
 	}
@@ -3288,17 +3288,17 @@ namespace {
 }
 
 [[nodiscard]] QImage BuildAvatarFromSpec(const QString &spec) {
-	if (spec.startsWith(u"mawgram_hue:"_q)) {
+	if (spec.startsWith(u"byazen_hue:"_q)) {
 		const auto parts = spec.mid(12).split(':');
 		const auto hue = parts.isEmpty() ? 0.f : parts[0].toFloat();
 		const auto sat = (parts.size() > 1) ? parts[1].toFloat() : 0.72f;
-		return RenderTintedMawgramAvatar(hue, sat);
-	} else if (spec.startsWith(u"mawgram_color:"_q)) {
+		return RenderTintedByAzenAvatar(hue, sat);
+	} else if (spec.startsWith(u"byazen_color:"_q)) {
 		const auto color = QColor(spec.mid(14).trimmed());
 		if (color.isValid()) {
 			const auto hue = std::max(0.f, float(color.hslHueF()) * 360.f);
 			const auto sat = std::clamp(float(color.hslSaturationF()), 0.55f, 0.95f);
-			return RenderTintedMawgramAvatar(hue, sat);
+			return RenderTintedByAzenAvatar(hue, sat);
 		}
 	} else if (spec.startsWith(u"file:"_q)) {
 		const auto loaded = QImage(spec.mid(5));

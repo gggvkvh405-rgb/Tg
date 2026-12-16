@@ -1,6 +1,6 @@
 name: Linux Smoke Test
 
-# Verifies a MawGram-linux-x64.tar.gz inside a CLEAN Arch Linux container:
+# Verifies a ByAzen-linux-x64.tar.gz inside a CLEAN Arch Linux container:
 # real libpython, RUNPATH, no "not found" in ldd, bundled Python imports
 # (cryptography, h2, httpx, certifi) and a real start under Xvfb.
 #
@@ -12,11 +12,11 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to download MawGram-linux-x64.tar.gz from'
+        description: 'Release tag to download ByAzen-linux-x64.tar.gz from'
         required: false
         default: ''
       run_id:
-        description: 'Linux Build run id to take the MawGram-linux-x64 artifact from'
+        description: 'Linux Build run id to take the ByAzen-linux-x64 artifact from'
         required: false
         default: ''
   workflow_call:
@@ -55,7 +55,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           mkdir -p in
-          gh release download "${{ inputs.tag }}" --pattern 'MawGram-linux-x64*.tar.gz' --dir in
+          gh release download "${{ inputs.tag }}" --pattern 'ByAzen-linux-x64*.tar.gz' --dir in
 
       - name: Fetch archive from a previous build run
         if: ${{ inputs.run_id != '' }}
@@ -64,7 +64,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           mkdir -p in
-          gh run download "${{ inputs.run_id }}" --name MawGram-linux-x64 --dir in
+          gh run download "${{ inputs.run_id }}" --name ByAzen-linux-x64 --dir in
 
       - name: Run smoke test in clean archlinux
         run: |

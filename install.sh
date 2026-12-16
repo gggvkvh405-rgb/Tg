@@ -1,13 +1,13 @@
 #!/bin/sh
-# MawGram installer for Linux (x86_64) and macOS.
+# ByAzen installer for Linux (x86_64) and macOS.
 #
-#   curl -fsSL https://raw.githubusercontent.com/mawwki/MawGram/main/install.sh | sh
-#   curl -fsSL https://raw.githubusercontent.com/mawwki/MawGram/main/install.sh | sh -s -- --yes
+#   curl -fsSL https://raw.githubusercontent.com/gggvkvh405-rgb/Tg/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/gggvkvh405-rgb/Tg/main/install.sh | sh -s -- --yes
 #
 # Non-interactive runs (no controlling terminal, --yes) silently use the defaults.
 set -eu
 
-REPO="mawwki/MawGram"
+REPO="gggvkvh405-rgb/Tg"
 ASSUME_YES=0
 OPT_MENU=""
 OPT_TGWS=""
@@ -90,18 +90,18 @@ ARCH="$(uname -m)"
 case "$OS" in
 	Linux)
 		[ "$ARCH" = "x86_64" ] || fail "only x86_64 builds are published for Linux" "для Linux публикуются только сборки x86_64"
-		PATTERN='MawGram-linux-x64[^"]*\.tar\.gz'
-		[ -n "$PREFIX" ] || PREFIX="${XDG_DATA_HOME:-$HOME/.local/share}/MawGram/app"
-		DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/MawGram"
+		PATTERN='ByAzen-linux-x64[^"]*\.tar\.gz'
+		[ -n "$PREFIX" ] || PREFIX="${XDG_DATA_HOME:-$HOME/.local/share}/ByAzen/app"
+		DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/ByAzen"
 		;;
 	Darwin)
 		if [ "$ARCH" = "arm64" ] || [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" = "1" ]; then
-			PATTERN='MawGram-macos-arm64[^"]*\.zip'
+			PATTERN='ByAzen-macos-arm64[^"]*\.zip'
 		else
-			PATTERN='MawGram-macos-x64[^"]*\.zip'
+			PATTERN='ByAzen-macos-x64[^"]*\.zip'
 		fi
 		[ -n "$PREFIX" ] || PREFIX="/Applications"
-		DATA_DIR="$HOME/Library/Application Support/MawGram"
+		DATA_DIR="$HOME/Library/Application Support/ByAzen"
 		;;
 	*)
 		fail "unsupported system $OS, use the Windows installer from the releases page" "система $OS не поддерживается, для Windows используйте установщик со страницы релизов"
@@ -122,7 +122,7 @@ VERSION="${TAG#v}"
 say "Version: $VERSION" "Версия: $VERSION"
 
 if [ "$OS" = "Linux" ]; then
-	ask "$OPT_MENU" "Add MawGram to the application menu?" "Добавить MawGram в меню приложений?" 1 && OPT_MENU=1 || OPT_MENU=0
+	ask "$OPT_MENU" "Add ByAzen to the application menu?" "Добавить ByAzen в меню приложений?" 1 && OPT_MENU=1 || OPT_MENU=0
 fi
 ask "$OPT_AYU" "Enable AyuGram features (ghost mode, saving deleted messages)?" "Включить функции AyuGram (режим призрака, сохранение удалённых сообщений)?" 0 && OPT_AYU=1 || OPT_AYU=0
 if [ "$OS" = "Darwin" ]; then
@@ -162,8 +162,8 @@ if [ "$OS" = "Linux" ]; then
 
 	mkdir -p "$TMP/unpack"
 	tar -xzf "$FILE" -C "$TMP/unpack" || fail "archive is damaged" "архив повреждён"
-	SRC="$TMP/unpack/MawGram"
-	[ -x "$SRC/MawGram" ] || fail "archive is damaged (MawGram binary is missing)" "архив повреждён (нет исполняемого файла MawGram)"
+	SRC="$TMP/unpack/ByAzen"
+	[ -x "$SRC/ByAzen" ] || fail "archive is damaged (ByAzen binary is missing)" "архив повреждён (нет исполняемого файла ByAzen)"
 	found_py=0
 	for lib in "$SRC"/python311/lib/libpython3*.so*; do
 		[ -e "$lib" ] || [ -L "$lib" ] || continue
@@ -174,10 +174,10 @@ if [ "$OS" = "Linux" ]; then
 	done
 	[ "$found_py" = 1 ] || fail "this release is broken: the bundled libpython is missing. Use a newer release." "этот релиз повреждён: нет встроенной libpython. Используйте более новый релиз."
 
-	# Never touch a directory that is not a previous MawGram install.
-	if [ -e "$PREFIX" ] && [ ! -f "$PREFIX/MawGram" ]; then
+	# Never touch a directory that is not a previous ByAzen install.
+	if [ -e "$PREFIX" ] && [ ! -f "$PREFIX/ByAzen" ]; then
 		if [ -n "$(ls -A "$PREFIX" 2>/dev/null)" ]; then
-			fail "'$PREFIX' exists and is not a MawGram installation, choose another --prefix" "'$PREFIX' уже существует и не является установкой MawGram, укажите другой --prefix"
+			fail "'$PREFIX' exists and is not a ByAzen installation, choose another --prefix" "'$PREFIX' уже существует и не является установкой ByAzen, укажите другой --prefix"
 		fi
 	fi
 
@@ -204,38 +204,38 @@ if [ "$OS" = "Linux" ]; then
 		[ -z "$BACKUP" ] || mv "$BACKUP" "$PREFIX"
 		fail "could not install into $PREFIX" "не удалось установить в $PREFIX"
 	fi
-	chmod +x "$PREFIX/MawGram"
+	chmod +x "$PREFIX/ByAzen"
 
 	mkdir -p "$HOME/.local/bin"
-	ln -sf "$PREFIX/MawGram" "$HOME/.local/bin/mawgram"
+	ln -sf "$PREFIX/ByAzen" "$HOME/.local/bin/byazen"
 	if [ "$OPT_MENU" = 1 ]; then
 		DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
 		APPS="$DATA_HOME/applications"
 		ICONS="$DATA_HOME/icons/hicolor/256x256/apps"
 		MIME="$DATA_HOME/mime/packages"
 		mkdir -p "$APPS" "$ICONS" "$MIME"
-		[ -f "$PREFIX/MawGram.png" ] && cp "$PREFIX/MawGram.png" "$ICONS/mawgram.png"
-		EXEC_PATH="$(printf '%s' "$PREFIX/MawGram" | sed 's/%/%%/g')"
+		[ -f "$PREFIX/ByAzen.png" ] && cp "$PREFIX/ByAzen.png" "$ICONS/byazen.png"
+		EXEC_PATH="$(printf '%s' "$PREFIX/ByAzen" | sed 's/%/%%/g')"
 		# RUNPATH ($ORIGIN/python311/lib) makes the binary self-contained, so the menu
 		# entry can start it directly, with any prefix and with spaces in the path.
-		cat > "$APPS/mawgram.desktop" <<EOF
+		cat > "$APPS/byazen.desktop" <<EOF
 [Desktop Entry]
 Type=Application
-Name=MawGram
+Name=ByAzen
 Comment=Telegram client
 Exec="$EXEC_PATH" -- %u
-TryExec=$PREFIX/MawGram
-Icon=mawgram
+TryExec=$PREFIX/ByAzen
+Icon=byazen
 Terminal=false
 Categories=Network;InstantMessaging;Chat;
-MimeType=x-scheme-handler/tg;application/x-mawgram-plugin;
-StartupWMClass=MawGram
+MimeType=x-scheme-handler/tg;application/x-byazen-plugin;
+StartupWMClass=ByAzen
 EOF
-		cat > "$MIME/mawgram-plugin.xml" <<EOF
+		cat > "$MIME/byazen-plugin.xml" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
-  <mime-type type="application/x-mawgram-plugin">
-    <comment>MawGram plugin</comment>
+  <mime-type type="application/x-byazen-plugin">
+    <comment>ByAzen plugin</comment>
     <glob pattern="*.plugin"/>
   </mime-type>
 </mime-info>
@@ -247,15 +247,15 @@ else
 	command -v ditto >/dev/null 2>&1 || fail "ditto is required" "нужна утилита ditto"
 	mkdir -p "$TMP/unpack"
 	ditto -x -k "$FILE" "$TMP/unpack"
-	[ -d "$TMP/unpack/MawGram.app" ] || fail "archive is damaged" "архив повреждён"
-	TARGET="$PREFIX/MawGram.app"
+	[ -d "$TMP/unpack/ByAzen.app" ] || fail "archive is damaged" "архив повреждён"
+	TARGET="$PREFIX/ByAzen.app"
 	if [ ! -w "$PREFIX" ]; then
 		PREFIX="$HOME/Applications"
-		TARGET="$PREFIX/MawGram.app"
+		TARGET="$PREFIX/ByAzen.app"
 		mkdir -p "$PREFIX"
 	fi
 	rm -rf "$TARGET"
-	ditto "$TMP/unpack/MawGram.app" "$TARGET"
+	ditto "$TMP/unpack/ByAzen.app" "$TARGET"
 	xattr -dr com.apple.quarantine "$TARGET" 2>/dev/null || true
 	TGWS_DIR="$DATA_DIR/tgws-lib"
 	if [ "$OPT_TGWS" = 1 ]; then
@@ -274,7 +274,7 @@ mkdir -p "$DATA_DIR"
 printf 'ayu=%s\ntgws=%s\n' "$OPT_AYU" "$OPT_TGWS" > "$DATA_DIR/exd_install.conf"
 
 if [ "$OS" = "Linux" ]; then
-	say "MawGram $VERSION is installed to $PREFIX. Run: mawgram" "MawGram $VERSION установлен в $PREFIX. Запуск: mawgram"
+	say "ByAzen $VERSION is installed to $PREFIX. Run: byazen" "ByAzen $VERSION установлен в $PREFIX. Запуск: byazen"
 else
-	say "MawGram $VERSION is installed to $TARGET" "MawGram $VERSION установлен в $TARGET"
+	say "ByAzen $VERSION is installed to $TARGET" "ByAzen $VERSION установлен в $TARGET"
 fi

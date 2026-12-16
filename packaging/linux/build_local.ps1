@@ -31,7 +31,7 @@ Write-Host "[1/3] Pulling Linux build container ($Image)..." -ForegroundColor Cy
 docker pull $Image
 if ($LASTEXITCODE -ne 0) { throw "docker pull failed" }
 
-Write-Host "[2/3] Configuring & building MawGram Linux x64 (Release)..." -ForegroundColor Cyan
+Write-Host "[2/3] Configuring & building ByAzen Linux x64 (Release)..." -ForegroundColor Cyan
 $BuildScript = @'
 set -euxo pipefail
 if [ ! -f /usr/local/include/tg_owt/system_wrappers/include/field_trial.h ]; then
@@ -89,7 +89,7 @@ docker run --rm --user root `
     /bin/bash -lc $BuildScript
 if ($LASTEXITCODE -ne 0) { throw "Linux build failed" }
 
-Write-Host "[3/3] Packaging MawGram-linux-x64.tar.gz..." -ForegroundColor Cyan
+Write-Host "[3/3] Packaging ByAzen-linux-x64.tar.gz..." -ForegroundColor Cyan
 docker run --rm --user root `
     -v "${RepoRoot}:/usr/src/tdesktop" `
     -v "${OutLinux}:/usr/src/tdesktop/out" `
@@ -97,7 +97,7 @@ docker run --rm --user root `
     /bin/bash /usr/src/tdesktop/packaging/linux/package.sh
 if ($LASTEXITCODE -ne 0) { throw "Linux packaging failed" }
 
-$TarPath = Join-Path $OutLinux "MawGram-linux-x64.tar.gz"
+$TarPath = Join-Path $OutLinux "ByAzen-linux-x64.tar.gz"
 if (-not (Test-Path $TarPath)) {
     throw "Archive not found: $TarPath"
 }

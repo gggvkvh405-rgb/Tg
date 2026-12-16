@@ -1,7 +1,7 @@
 <RCC>
   <qresource prefix="/gui">
     <file alias="art/devpfpprew.jpg">../../art/devpfpprew.jpg</file>
-    <file alias="art/mawgram.png">../../art/mawgram.png</file>
+    <file alias="art/byazen.png">../../art/byazen.png</file>
     <file alias="art/background.tgv">../../art/background.tgv</file>
     <file alias="art/bg_thumbnail.png">../../art/bg_thumbnail.png</file>
     <file alias="art/bg_initial.jpg">../../art/bg_initial.jpg</file>
@@ -17,6 +17,8 @@
     <file alias="art/app_icons/gloss.png">../../art/app_icons/gloss.png</file>
     <file alias="art/app_icons/plush.png">../../art/app_icons/plush.png</file>
     <file alias="art/app_icons/sage.png">../../art/app_icons/sage.png</file>
+    <file alias="art/app_icons/byazen_black.png">../../art/app_icons/byazen_black.png</file>
+    <file alias="art/app_icons/byazen_white.png">../../art/app_icons/byazen_white.png</file>
     <file alias="art/cats/cat_fat.png">../../icons/extera/cats/cat_fat.png</file>
     <file alias="art/cats/cat_round.png">../../icons/extera/cats/cat_round.png</file>
     <file alias="art/cats/cat_sit.png">../../icons/extera/cats/cat_sit.png</file>

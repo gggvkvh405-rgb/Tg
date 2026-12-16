@@ -29,7 +29,7 @@ namespace {
 
 [[nodiscard]] QString IconPath() {
 	return QStandardPaths::writableLocation(
-		QStandardPaths::AppDataLocation) + u"/MawGram.ico"_q;
+		QStandardPaths::AppDataLocation) + u"/ByAzen.ico"_q;
 }
 
 [[nodiscard]] QByteArray IconFile(const QString &id, bool square) {
@@ -148,6 +148,8 @@ std::vector<Variant> Variants() {
 		{ u"gloss"_q, {}, {}, {}, u":/gui/art/app_icons/gloss.png"_q },
 		{ u"plush"_q, {}, {}, {}, u":/gui/art/app_icons/plush.png"_q },
 		{ u"sage"_q, {}, {}, {}, u":/gui/art/app_icons/sage.png"_q },
+		{ u"byazen_black"_q, {}, {}, {}, u":/gui/art/app_icons/byazen_black.png"_q },
+		{ u"byazen_white"_q, {}, {}, {}, u":/gui/art/app_icons/byazen_white.png"_q },
 	};
 }
 
@@ -164,6 +166,10 @@ QString Title(const Variant &variant) {
 		return tr::lng_exd_app_icon_plush(tr::now);
 	} else if (variant.id == u"sage"_q) {
 		return tr::lng_exd_app_icon_sage(tr::now);
+	} else if (variant.id == u"byazen_black"_q) {
+		return tr::lng_exd_app_icon_byazen_black(tr::now);
+	} else if (variant.id == u"byazen_white"_q) {
+		return tr::lng_exd_app_icon_byazen_white(tr::now);
 	}
 	return tr::lng_extera_app_icon_default(tr::now);
 }
@@ -276,8 +282,8 @@ void ApplyToShortcuts() {
 			QStandardPaths::DesktopLocation }) {
 		for (const auto &folder : QStandardPaths::standardLocations(
 				location)) {
-			SetShortcutIcon(folder + u"/MawGram.lnk"_q, icon);
-			SetShortcutIcon(folder + u"/MawGram/MawGram.lnk"_q, icon);
+			SetShortcutIcon(folder + u"/ByAzen.lnk"_q, icon);
+			SetShortcutIcon(folder + u"/ByAzen/ByAzen.lnk"_q, icon);
 		}
 	}
 	UpdatePinned(icon);

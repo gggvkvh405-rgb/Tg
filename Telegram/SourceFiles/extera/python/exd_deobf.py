@@ -495,6 +495,6 @@ def unwrap(source):
 def combined(source, result):
     parts = [source]
     for index, layer in enumerate(result.get("layers") or [], 1):
-        parts.append("\n# MawGram: decoded layer %d (depth %d, line %d)\n%s" % (
+        parts.append("\n# ByAzen: decoded layer %d (depth %d, line %d)\n%s" % (
             index, layer["depth"], layer["line"], layer["source"]))
     return "\n".join(parts)

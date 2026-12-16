@@ -77,7 +77,7 @@ void AppendHeader(const char *reason) {
 	SYSTEMTIME time;
 	GetLocalTime(&time);
 	Append(
-		"MawGram %s (%d), image %08lx\n"
+		"ByAzen %s (%d), image %08lx\n"
 		"time %04d-%02d-%02d %02d:%02d:%02d, thread %lu\n"
 		"reason %s\n\n",
 		AppVersionStr,

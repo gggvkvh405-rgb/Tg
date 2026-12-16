@@ -73,7 +73,7 @@ _HINTS = (
     (("sendRequest", "performRequest"), "requests",
      "Hook on a network request: use add_hook(\"TL_<request>\") with pre_request_hook or post_request_hook."),
     (("isPremium", "premiumFeaturesBlocked", "hasPremiumOnAccounts", "isPremiumFeatureAvailable"), None,
-     "Premium checks: drop them, MawGram has its own local Premium settings."),
+     "Premium checks: drop them, ByAzen has its own local Premium settings."),
     (("createView", "onResume", "onPause", "onDraw", "onLayout", "onMeasure", "dispatchDraw",
       "onBindViewHolder", "fillItems", "updateRowsIds", "onAttachedToWindow", "onTouchEvent",
       "dispatchTouchEvent", "updateTitle", "updateSubtitle", "setText"), "menus",
@@ -226,7 +226,7 @@ def prepare(path, meta, capabilities):
         "Required id of the ported plugin: %s" % target,
         "Required __ported_from__: \"%s %s\"" % (original_id, version),
         "Required __desktop_os__: \"%s\"" % current_os(),
-        "The user runs MawGram on %s. The plugin must work on %s first. Keep it portable to Windows, Linux "
+        "The user runs ByAzen on %s. The plugin must work on %s first. Keep it portable to Windows, Linux "
         "and macOS: use os.path or pathlib, no hard-coded drive letters or separators, no modules that exist "
         "on one system only." % (_OS_NAMES[current_os()], _OS_NAMES[current_os()]),
     ]
@@ -736,7 +736,7 @@ def parse_report(report):
 
 def fix_prompt(errors):
     return (
-        "The ported plugin fails the MawGram checks:\n- "
+        "The ported plugin fails the ByAzen checks:\n- "
         + "\n- ".join(errors[:20])
         + "\n\nFix every problem and return the complete corrected plugin in the same answer format."
     )

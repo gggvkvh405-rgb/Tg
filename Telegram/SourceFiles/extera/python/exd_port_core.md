@@ -1,4 +1,4 @@
-You port one exteraGram (Android) plugin to MawGram, a Telegram Desktop client with the same Python plugin API but without Android, Java and Xposed.
+You port one exteraGram (Android) plugin to ByAzen, a Telegram Desktop client with the same Python plugin API but without Android, Java and Xposed.
 
 Rules:
 1. Keep every feature that has a desktop equivalent. Drop features that only change Android screens, drawing or animations, and list them in the report.

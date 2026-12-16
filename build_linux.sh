@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# MawGram Linux Native Build & Validation Script
+# ByAzen Linux Native Build & Validation Script
 # Supports:
 #   1. Native Host Build (using system Qt6, Python3-dev and dependencies)
 #   2. Docker Hermetic Build (official tdesktop container with full WebRTC/Qt6 stack)
@@ -21,7 +21,7 @@ MODE="${1:---help}"
 
 show_help() {
     cat <<EOF
-MawGram Linux Native Porter & Builder
+ByAzen Linux Native Porter & Builder
 
 Usage:
   ./build_linux.sh [command] [options]
@@ -76,7 +76,7 @@ run_build() {
     if [ ! -f "${BUILD_DIR}/build.ninja" ] && [ ! -f "${BUILD_DIR}/Makefile" ]; then
         run_configure "$@"
     fi
-    echo "==> Compiling MawGram (${CONFIG})..."
+    echo "==> Compiling ByAzen (${CONFIG})..."
     cmake --build "${BUILD_DIR}" --config "${CONFIG}" --target Telegram
     echo "==> Build complete: ${BUILD_DIR}/bin/Telegram"
 }
@@ -126,8 +126,8 @@ run_docker() {
 
 run_patch() {
     mkdir -p patches
-    git diff main > patches/mawgram_linux_port.patch || git diff HEAD~1 > patches/mawgram_linux_port.patch
-    echo "==> Patch saved to patches/mawgram_linux_port.patch ($(wc -l < patches/mawgram_linux_port.patch) lines)"
+    git diff main > patches/byazen_linux_port.patch || git diff HEAD~1 > patches/byazen_linux_port.patch
+    echo "==> Patch saved to patches/byazen_linux_port.patch ($(wc -l < patches/byazen_linux_port.patch) lines)"
 }
 
 case "$MODE" in

@@ -151,7 +151,7 @@ void ShowUpdateBox(
 		texts->add(
 			object_ptr<Ui::FlatLabel>(
 				texts,
-				rpl::single(u"MawGram"_q),
+				rpl::single(u"ByAzen"_q),
 				st::exdSideTitle),
 			style::margins());
 		texts->add(

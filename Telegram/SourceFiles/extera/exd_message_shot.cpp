@@ -521,7 +521,7 @@ void Show(
 			const auto path = QFileDialog::getSaveFileName(
 				box,
 				tr::lng_save_file(tr::now),
-				u"MawGram_shot.png"_q,
+				u"ByAzen_shot.png"_q,
 				u"PNG (*.png)"_q);
 			if (!path.isEmpty()) {
 				state->image.save(path, "PNG");

@@ -2,7 +2,7 @@
 
 Журнал для документации и для переноса плагинов нейросетью. Данные собраны стендом совместимости: каждый плагин загружается в изолированной песочнице Windows Sandbox без сети, затем вызываются его настройки, пункты меню и хук отправки.
 
-Корпус: 478 файлов из каталога exteraGram, из них 466 совпадают по SHA-256 со списком доверенных хэшей MawGram.
+Корпус: 478 файлов из каталога exteraGram, из них 466 совпадают по SHA-256 со списком доверенных хэшей ByAzen.
 
 ## Результаты прогонов
 
@@ -65,7 +65,7 @@
 | `MessagesController.processNewMessages` | 6 | да, виртуальный хук с эмуляцией `MessageObject` |
 | `SendMessagesHelper.sendMessage` | 6 | да, виртуальный хук |
 | `UniversalAdapter.fillItems`, `updateRowsIds` | 11, 5 | нет, списки настроек Android |
-| `UserConfig.isPremium` | 3 | не нужен, в MawGram свои настройки Premium |
+| `UserConfig.isPremium` | 3 | не нужен, в ByAzen свои настройки Premium |
 | `MediaController.playMessage`, `AudioPlayerAlert.updateTitle` | 3, 5 | да, при запуске аудио в чате |
 | `ChatActivityEnterView.setReplyingMessageObject` | 3 | да, при выборе ответа |
 | `LaunchActivity.handleIntent` | 4 | да, при открытии ссылки `tg://` |
@@ -114,7 +114,7 @@
 | `getFilesDir()` возвращал пустой путь, SQLite не открывал базу | `quick_note2` | `getFilesDir()`, `getCacheDir()` указывают на папку плагина, `sqlite3.connect` переносит относительный путь |
 | `setTextSize(unit, size)`, `Gravity.END` | `QPS`, `stella`, `block_blast` | добавлены |
 | `Switch` без `key` и `default` | `Local_Chat_Cleaner` | недостающие поля получают пустые значения |
-| Xposed-хук на `SendMessagesHelper.sendMessage` | 6 плагинов | обработчик подключается к конвейеру отправки MawGram: изменение `param.args[0].message` меняет текст, `param.setResult(None)` отменяет отправку |
+| Xposed-хук на `SendMessagesHelper.sendMessage` | 6 плагинов | обработчик подключается к конвейеру отправки ByAzen: изменение `param.args[0].message` меняет текст, `param.setResult(None)` отменяет отправку |
 
 ## Открытые вопросы
 

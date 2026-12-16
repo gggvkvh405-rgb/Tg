@@ -25,7 +25,7 @@ Fixed:
 
 7.4.4.1 (21.11.26)
 - Updated to Telegram Desktop 7.4.4 and TG WS Proxy 1.11.4.
-- New update window: release notes translated into the app language, download progress, beta channel and skipping a version. Opens from settings, from the update bar and by clicking the logo in MawGram settings.
+- New update window: release notes translated into the app language, download progress, beta channel and skipping a version. Opens from settings, from the update bar and by clicking the logo in ByAzen settings.
 - Settings sync between devices through the Telegram cloud, with auto sync and optional API keys.
 - Settings presets: save, apply and delete named sets of settings. Presets sync together with the settings.
 - Preview of .txt, .md and code files in chats with syntax highlighting.
@@ -72,7 +72,7 @@ Fixed:
 - The member list no longer flickers.
 - Dialog windows have even rounded corners without square edges.
 - The right column opens together with the chat and closes without a dark strip.
-- The plugin documentation link in settings leads to the MawGram documentation.
+- The plugin documentation link in settings leads to the ByAzen documentation.
 
 7.4.3.1 (13.11.26)
 - Updated to Telegram Desktop 7.4.3: search for apps, channels, posts and media in search tabs, HTML widgets in bots, camera and microphone access in mini apps, many fixes.
@@ -117,7 +117,7 @@ Fixed:
 - Message count in chat search, Jump List actions for streamer and ghost mode.
 - Streamer mode no longer slows down the client.
 - AyuGram features are controlled by one switch, updates no longer turn them back on.
-- The installer hung while MawGram was running in the tray.
+- The installer hung while ByAzen was running in the tray.
 
 7.3.3.9 (06.11.26)
 - Plugin security check: static rules, PluginGuard vector model and optional AI arbiter, full analysis, installation block and plugin reports.
@@ -132,7 +132,7 @@ Fixed:
 - App Icon in Telegram chat settings.
 - Material Design 3 sliders everywhere.
 - Linux and macOS installation with one curl command.
-- MawGram badges for bots, default badge emoji, readable badges in light themes.
+- ByAzen badges for bots, default badge emoji, readable badges in light themes.
 - Faster downloads.
 - Forwarding from another account keeps the original sender.
 - Phone number hiding everywhere with blur or Unknown Number.
@@ -150,7 +150,7 @@ Fixed:
 - Plugins forwarded from trusted channels are verified by the original post.
 - Session could break after the first launch from the installer.
 - Version in the device list.
-- MawGram badges disappeared while scrolling member and chat lists.
+- ByAzen badges disappeared while scrolling member and chat lists.
 - Improved malicious plugin filter.
 - Download and upload speed boost applied only after a restart.
 - No connection after TG WS Proxy failed to start several times.
@@ -168,7 +168,7 @@ Fixed:
 - Changelog in the client.
 - Full-screen music player.
 - Improved channel feed with categories of channels.
-- Updated main page of MawGram settings.
+- Updated main page of ByAzen settings.
 - "Same as app" option in the translation language choice.
 - Media filters in chat search.
 - Built-in PDF viewer.
@@ -181,9 +181,9 @@ Fixed:
 - Character counter.
 
 7.3.3.6 (30.10.26)
-- Redesigned MawGram settings: eight categories as cards and an Other row. Search on the main page and inside every category handles typos, synonyms, Russian and English. Switches work right in the search results; other results open their section and highlight the option.
+- Redesigned ByAzen settings: eight categories as cards and an Other row. Search on the main page and inside every category handles typos, synonyms, Russian and English. Switches work right in the search results; other results open their section and highlight the option.
 - Welcome wizard on first launch: introduction with links, app icon choice, main settings.
-- New MawGram icon and logo. Five app icon variants: Default, Telegram, Windows Accent, Dark, Light. Each one is available in a rounded square shape.
+- New ByAzen icon and logo. Five app icon variants: Default, Telegram, Windows Accent, Dark, Light. Each one is available in a rounded square shape.
 - Built-in tg-ws-proxy: connection to Telegram through WebSocket. Installed as a separate option in the Windows installer, enabled in Network and Notifications and in the Connection Type window.
 - Round video from a file: the ⋮ menu in the video sending window, Send as Round Video. The frame area is selected manually.
 - Notification settings: system or built-in notifications, position on screen, custom sound.
@@ -212,11 +212,11 @@ Fixed:
 - Reply in another topic for forum messages.
 - "Copy Link" in the context menu of any settings item.
 - GIF search bot setting.
-- MawGram badge page and donation details in Other.
+- ByAzen badge page and donation details in Other.
 - Round application icon and version shown as 7.3.3 (5).
 - Popular options are enabled by default.
 - Linux builds are made on Rocky Linux 8 and run on older distributions (fixes the GLIBC_2.44 error).
-- On Linux, MawGram now stores data in its own folder and no longer uses the Telegram Desktop folder.
+- On Linux, ByAzen now stores data in its own folder and no longer uses the Telegram Desktop folder.
 - The macOS build includes Python for plugins.
 
 7.3.3.4 (30.10.26)
@@ -241,8 +241,8 @@ Fixed:
 - Rounded the application icon across Windows icon sizes, the executable, and the installer.
 - Gave the Windows installer a separate application identity so it installs alongside Telegram Desktop.
 - Updated Windows packaging so release assets use the release version.
-- MawGram-setup-x64.7.3.3.3.exe is the installer.
-- MawGram-portable-x64.7.3.3.3.zip is the portable build.
+- ByAzen-setup-x64.7.3.3.3.exe is the installer.
+- ByAzen-portable-x64.7.3.3.3.zip is the portable build.
 
 7.3.3.2 (24.10.26)
 - Added a quick actions bar to the message menu with Reply, Delete, Copy and Edit. Choose up to five actions and set their order in Chats.
@@ -259,7 +259,7 @@ Fixed:
 
 7.3.3.1 (24.10.26)
 - Disabled the built-in updater. This release moves to Telegram Desktop 7.3.3, so install it manually.
-- Added update notifications with an Update MawGram button in the chat list.
+- Added update notifications with an Update ByAzen button in the chat list.
 - Added a Hide Everything option to Streamer Mode for names, avatars, messages and account details.
 - Added screen capture protection for screenshots, OBS and screen sharing.
 - Fixed additional usernames being hidden in profiles when usernames are set to visible.
@@ -273,5 +273,5 @@ Fixed:
 - AI chat with your own Gemini API key.
 - User IDs, data center and estimated registration date in profiles.
 - English and Russian interface.
-- MawGram-setup-x64.7.3.3.exe is the installer.
-- MawGram-portable-x64.7.3.3.zip is the portable version. Extract it and run Telegram.exe.
+- ByAzen-setup-x64.7.3.3.exe is the installer.
+- ByAzen-portable-x64.7.3.3.zip is the portable version. Extract it and run ByAzen.exe.

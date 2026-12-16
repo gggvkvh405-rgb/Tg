@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generate Material Design 3 Expressive SVG cards for MawGram README.md and README.en.md.
+Generate Material Design 3 Expressive SVG cards for ByAzen README.md and README.en.md.
 Matches the warm terracotta/peach MD3E palette, typography, organic shapes, and animations
 of https://github.com/mawwki.
 """
@@ -17,7 +17,7 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "readme"
-CACHE = pathlib.Path(tempfile.gettempdir()) / "mawgram_readme_cache"
+CACHE = pathlib.Path(tempfile.gettempdir()) / "byazen_readme_cache"
 
 # ---------------------------------------------------------------------------
 # Color palettes (exact match to github.com/mawwki Expressive Profile)
@@ -280,7 +280,7 @@ def make_hero(lang: str, mode: str, g_b64: str, r_b64: str, logo_b64: str) -> st
         f'<image href="data:image/png;base64,{logo_b64}" x="50" y="50" width="200" height="200" preserveAspectRatio="xMidYMid slice"/>'
         f"</g>"
         f'<text x="294" y="88" fill="{p["on_surface_variant"]}" style="font-size:20px;font-weight:500;animation-delay:0.10s;" class="up">{html.escape(eyebrow)}</text>'
-        f'<g class="up" style="animation-delay:0.20s"><text x="291" y="156" fill="{p["on_surface"]}" style="font-size:68px;font-weight:760;" class="wght">MawGram</text></g>'
+        f'<g class="up" style="animation-delay:0.20s"><text x="291" y="156" fill="{p["on_surface"]}" style="font-size:68px;font-weight:760;" class="wght">ByAzen</text></g>'
         f'<clipPath id="tc0"><rect x="292" y="172" width="{total_w + 48:.1f}" height="32">'
         f'<animate attributeName="width" values="{";".join(clip_vals)}" keyTimes="{";".join(key_times)}" calcMode="discrete" dur="{dur:.2f}s" fill="freeze"/>'
         f"</rect></clipPath>"
@@ -291,7 +291,7 @@ def make_hero(lang: str, mode: str, g_b64: str, r_b64: str, logo_b64: str) -> st
         f"</rect>"
         + "".join(chips_svg)
     )
-    return svg_wrap(840, 300, "MawGram", style, body)
+    return svg_wrap(840, 300, "ByAzen", style, body)
 
 
 # ---------------------------------------------------------------------------
@@ -366,8 +366,8 @@ def make_community_bar(lang: str, mode: str, g_b64: str, r_b64: str) -> tuple[di
     p = PALETTES[mode]
     items = (
         [
-            ("telegram", "Канал MawGram"),
-            ("forum", "Чат MawGram"),
+            ("telegram", "Канал ByAzen"),
+            ("forum", "Чат ByAzen"),
             ("bug", "Сообщить о баге"),
         ]
         if lang == "ru"
@@ -429,7 +429,7 @@ def make_about(lang: str, mode: str, g_b64: str, r_b64: str) -> str:
     p = PALETTES[mode]
     style = build_style(g_b64, r_b64 if lang == "ru" else None)
 
-    title = "Главное в MawGram" if lang == "ru" else "Highlights"
+    title = "Главное в ByAzen" if lang == "ru" else "Highlights"
     rows = (
         [
             ("palette", "4 режима стиля: Glass + MD3E, MD3E, baseMD3 и Telegram"),
@@ -672,18 +672,18 @@ def make_install(lang: str, mode: str, g_b64: str, r_b64: str) -> str:
     p = PALETTES[mode]
     style = build_style(g_b64, r_b64 if lang == "ru" else None)
 
-    title = "Установка MawGram" if lang == "ru" else "Install MawGram"
+    title = "Установка ByAzen" if lang == "ru" else "Install ByAzen"
     rows = (
         [
-            ("desktop", "Windows", "установщик MawGram-setup-x64.exe или portable-архив (автообновление + SHA-256)"),
+            ("desktop", "Windows", "установщик ByAzen-setup-x64.exe или portable-архив (автообновление + SHA-256)"),
             ("terminal", "Linux / macOS", "быстрая установка одной командой через install.sh (curl | sh) + SHA-256"),
-            ("code", "Gentoo / Source", "emerge net-im/mawgram или сборка из исходного кода ниже"),
+            ("code", "Gentoo / Source", "emerge net-im/byazen или сборка из исходного кода ниже"),
         ]
         if lang == "ru"
         else [
-            ("desktop", "Windows", "MawGram-setup-x64.exe or portable archive (auto-updates + SHA-256)"),
+            ("desktop", "Windows", "ByAzen-setup-x64.exe or portable archive (auto-updates + SHA-256)"),
             ("terminal", "Linux / macOS", "one-line installer via install.sh (curl | sh) with SHA-256 verification"),
-            ("code", "Gentoo / Source", "emerge net-im/mawgram or build from source below"),
+            ("code", "Gentoo / Source", "emerge net-im/byazen or build from source below"),
         ]
     )
 

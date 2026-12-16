@@ -450,7 +450,7 @@ MainMenu::MainMenu(
 
 	_telegram->setMarkedText(tr::link(
 		AppName.utf16(),
-		u"https://github.com/mawwki/MawGram"_q));
+		u"https://github.com/gggvkvh405-rgb/Tg"_q));
 	_telegram->setLinksTrusted();
 	// The canary version is too long for the "Version {version}" form.
 	_version->setMarkedText(

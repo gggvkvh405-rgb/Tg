@@ -44,7 +44,7 @@ namespace {
 
 constexpr auto kMaxPresetBytes = 128 * 1024;
 const auto kCatalogUrl = QString::fromLatin1(
-	"https://raw.githubusercontent.com/mawwki/MawGram/main/presets/catalog.json");
+	"https://raw.githubusercontent.com/gggvkvh405-rgb/Tg/main/presets/catalog.json");
 
 enum class ValueKind {
 	Bool,
@@ -283,8 +283,8 @@ struct PresetEntry {
 	return {
 		{
 			.id = u"maw_glass_default"_q,
-			.name = Tr(u"MawGram Glass + MD3E (Фирменный)"_q, u"MawGram Glass + MD3E (Signature)"_q),
-			.author = u"MawGram Team"_q,
+			.name = Tr(u"ByAzen Glass + MD3E (Фирменный)"_q, u"ByAzen Glass + MD3E (Signature)"_q),
+			.author = u"ByAzen Team"_q,
 			.description = Tr(
 				u"Сбалансированное стекло, динамическая палитра MD3 Expressive, плавные анимации и котики."_q,
 				u"Balanced glassmorphism, dynamic MD3 Expressive palette, smooth animations and cats."_q),
@@ -310,7 +310,7 @@ struct PresetEntry {
 		{
 			.id = u"maw_md3e_violet"_q,
 			.name = Tr(u"Чистый MD3 Expressive • Лаванда"_q, u"Pure MD3 Expressive • Lavender"_q),
-			.author = u"MawGram Team"_q,
+			.author = u"ByAzen Team"_q,
 			.description = Tr(
 				u"Современный Material 3 Expressive без размытия стекла: тональные поверхности, мягкий фиолетовый акцент и максимальная чёткость."_q,
 				u"Clean Material 3 Expressive without glass blur: tonal surfaces, soft violet accent and crisp readability."_q),
@@ -334,7 +334,7 @@ struct PresetEntry {
 		{
 			.id = u"maw_minimal_lite"_q,
 			.name = Tr(u"Минимализм & Lite"_q, u"Minimalist & Lite"_q),
-			.author = u"MawGram Team"_q,
+			.author = u"ByAzen Team"_q,
 			.description = Tr(
 				u"Убирает всё лишнее: сторис, кошелёк, звёзды, подарки, премиум-баннеры и котиков. Только чаты и скорость."_q,
 				u"Hides clutter: stories, wallet, stars, gifts, premium banners and cats. Pure messaging focus."_q),
@@ -362,7 +362,7 @@ struct PresetEntry {
 		{
 			.id = u"maw_privacy_ghost"_q,
 			.name = Tr(u"Приватность & Призрак"_q, u"Privacy & Ghost"_q),
-			.author = u"MawGram Team"_q,
+			.author = u"ByAzen Team"_q,
 			.description = Tr(
 				u"Скрывает номер телефона, включает сохранение удалённых и истории правок, защиту от вставки и подсказки ссылок."_q,
 				u"Hides phone number, keeps deleted messages & edit history, enables paste guard and link hints."_q),
@@ -384,7 +384,7 @@ struct PresetEntry {
 		{
 			.id = u"maw_240fps_perf"_q,
 			.name = Tr(u"Киберспорт • 240 FPS"_q, u"Performance • 240 FPS"_q),
-			.author = u"MawGram Team"_q,
+			.author = u"ByAzen Team"_q,
 			.description = Tr(
 				u"Максимум плавности на высокогерцовых мониторах: 240 FPS, быстрая прокрутка, без тяжёлого размытия и лишних задержек."_q,
 				u"Maximum smoothness for high-refresh monitors: 240 FPS, fast scrolling, low blur overhead."_q),
@@ -727,7 +727,7 @@ protected:
 		// Author + settings count
 		p.setPen(st::windowActiveTextFg->c);
 		p.setFont(smallFont);
-		const auto meta = (!_entry.author.isEmpty() ? _entry.author : u"MawGram"_q)
+		const auto meta = (!_entry.author.isEmpty() ? _entry.author : u"ByAzen"_q)
 			+ QString::fromUtf8(" • ")
 			+ Tr(u"%1 настроек"_q, u"%1 settings"_q).arg(_entry.settings.size());
 		p.drawText(
@@ -1014,7 +1014,7 @@ QStringList DescribeChanges(const QJsonObject &safe) {
 }
 
 QString AllowedKeysSchemaForAi() {
-	return uR"(Allowed MawGram config keys (JSON object for ```mawconfig):
+	return uR"(Allowed ByAzen config keys (JSON object for ```mawconfig):
 - Style: maw_glass (bool), md3 (bool), maw_base_md3 (bool), maw_frameless (bool), maw_accent_color ("#RRGGBB")
 - Glass: maw_glass_blur (0..100), maw_glass_opacity (10..95), maw_glass_bubble_opacity (15..100), maw_glass_radius (0..32), maw_glass_border (bool), maw_glass_unified_bg (bool)
 - Video BG: maw_video_bg_enabled (bool), maw_video_bg_dim (0..90), maw_video_bg_blur (0..100), maw_video_bg_speed (25..250), maw_video_bg_fps (15..120), maw_video_bg_zoom (80..200), maw_video_bg_tint (0..80), maw_video_bg_saturation (0..200), maw_video_bg_flip (bool), maw_video_bg_pause_inactive (bool)
@@ -1073,7 +1073,7 @@ void ShowImportFileDialog(not_null<Window::SessionController*> controller) {
 	FileDialog::GetOpenPath(
 		nullptr,
 		Tr(u"Импорт пресета настроек (.mawpreset)"_q, u"Import settings preset (.mawpreset)"_q),
-		u"MawGram Presets (*.mawpreset *.json);;All Files (*.*)"_q,
+		u"ByAzen Presets (*.mawpreset *.json);;All Files (*.*)"_q,
 		[=](const FileDialog::OpenResult &result) {
 			if (result.paths.isEmpty()) {
 				return;
@@ -1103,8 +1103,8 @@ void ShowImportFileDialog(not_null<Window::SessionController*> controller) {
 			const auto sanitized = Sanitize(rawSettings);
 			if (sanitized.safe.isEmpty()) {
 				controller->showToast(Tr(
-					u"В файле нет безопасных настроек MawGram"_q,
-					u"No valid safe MawGram settings found in file"_q));
+					u"В файле нет безопасных настроек ByAzen"_q,
+					u"No valid safe ByAzen settings found in file"_q));
 				return;
 			}
 			auto entry = PresetEntry();
@@ -1136,7 +1136,7 @@ void ShowExportPresetBox(not_null<Window::SessionController*> controller) {
 			box,
 			st::defaultInputField,
 			rpl::single(Tr(u"Название пресета"_q, u"Preset name"_q)),
-			Tr(u"Мой стиль MawGram"_q, u"My MawGram Style"_q)));
+			Tr(u"Мой стиль ByAzen"_q, u"My ByAzen Style"_q)));
 		const auto authorField = box->addRow(object_ptr<Ui::InputField>(
 			box,
 			st::defaultInputField,
@@ -1154,12 +1154,12 @@ void ShowExportPresetBox(not_null<Window::SessionController*> controller) {
 			rpl::single(Tr(u"Сохранить .mawpreset"_q, u"Save .mawpreset"_q)),
 			[=] {
 				const auto name = nameField->getLastText().trimmed().isEmpty()
-					? u"MawGram Preset"_q
+					? u"ByAzen Preset"_q
 					: nameField->getLastText().trimmed().left(64);
 				const auto author = authorField->getLastText().trimmed().left(48);
 				const auto desc = descField->getLastText().trimmed().left(220);
 				const auto payload = QJsonObject{
-					{ u"format"_q, u"mawgram-preset-v1"_q },
+					{ u"format"_q, u"byazen-preset-v1"_q },
 					{ u"name"_q, name },
 					{ u"author"_q, author },
 					{ u"description"_q, desc },
@@ -1171,7 +1171,7 @@ void ShowExportPresetBox(not_null<Window::SessionController*> controller) {
 				FileDialog::GetWritePath(
 					nullptr,
 					Tr(u"Сохранить пресет настроек"_q, u"Save settings preset"_q),
-					u"MawGram Preset (*.mawpreset)"_q,
+					u"ByAzen Preset (*.mawpreset)"_q,
 					u"my_settings.mawpreset"_q,
 					[=](const QString &path) {
 						if (path.isEmpty()) {
@@ -1388,7 +1388,7 @@ void ShowStore(not_null<Window::SessionController*> controller) {
 		const auto guard = QPointer<Ui::GenericBox>(box.get());
 		auto req = QNetworkRequest(QUrl(kCatalogUrl));
 		req.setTransferTimeout(10000);
-		req.setRawHeader("User-Agent", "MawGram/0.6.8");
+		req.setRawHeader("User-Agent", "ByAzen/0.6.8");
 		const auto reply = Extera::SharedNetworkManager()->get(req);
 		QObject::connect(reply, &QNetworkReply::finished, [=] {
 			reply->deleteLater();
