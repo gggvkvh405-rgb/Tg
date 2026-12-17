@@ -29,7 +29,7 @@ permissions:
 
 jobs:
   windows:
-    name: Build ByAzen x64 (Release)
+    name: Build ByAzen x64 (Debug)
     runs-on: windows-latest
 
     env:
@@ -232,18 +232,21 @@ jobs:
           }
           Write-Host "Python 3.12 installed to $pyRoot (added to PATH for later steps)"
 
-      - name: Configure and build ByAzen (Release x64).
+      # Debug config on purpose: prepare runs with skip-release, so its libraries
+      # are the debug variants (openssl out.dbg, tg_angle out/Debug, libavif
+      # Debug, Qt debug-and-release) — same as upstream tdesktop win.yml.
+      - name: Configure and build ByAzen (Debug x64).
         run: |
           cd %TBUILD%\%REPO_NAME%\Telegram
-          call configure.bat x64 -D TDESKTOP_API_TEST=ON -D CMAKE_CONFIGURATION_TYPES=Release -D CMAKE_MSVC_DEBUG_INFORMATION_FORMAT= -D DESKTOP_APP_DISABLE_AUTOUPDATE=ON -D DESKTOP_APP_DISABLE_CRASH_REPORTS=ON -D Python3_ROOT_DIR=%LOCALAPPDATA%\Programs\Python\Python312
+          call configure.bat x64 -D TDESKTOP_API_TEST=ON -D CMAKE_CONFIGURATION_TYPES=Debug -D CMAKE_MSVC_DEBUG_INFORMATION_FORMAT= -D DESKTOP_APP_DISABLE_AUTOUPDATE=ON -D DESKTOP_APP_DISABLE_CRASH_REPORTS=ON -D Python3_ROOT_DIR=%LOCALAPPDATA%\Programs\Python\Python312
           if errorlevel 1 exit /b 1
-          cmake --build ..\out --config Release --parallel
+          cmake --build ..\out --config Debug --parallel
           if errorlevel 1 exit /b 1
 
       - name: Package ByAzen-windows-x64.zip.
         shell: pwsh
         run: |
-          $out = Join-Path $env:TBUILD "$env:REPO_NAME\out\Release"
+          $out = Join-Path $env:TBUILD "$env:REPO_NAME\out\Debug"
           $artifact = Join-Path $env:TBUILD 'artifact'
           Remove-Item -Recurse -Force $artifact -ErrorAction SilentlyContinue
           New-Item -ItemType Directory -Force -Path $artifact | Out-Null
