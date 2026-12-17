@@ -3022,6 +3022,9 @@ if (WIN32 AND EXISTS "${libs_loc}/python311/include/Python.h")
     )
 else()
     find_package(Python3 COMPONENTS Development REQUIRED)
+    # Debug builds would link python312_d.lib through Python3_LIBRARIES, but
+    # official Python installers ship only the release import lib - force it.
+    set(Python3_LIBRARIES ${Python3_LIBRARY_RELEASE})
     target_include_directories(Telegram PRIVATE ${Python3_INCLUDE_DIRS})
     target_link_libraries(Telegram PRIVATE ${Python3_LIBRARIES})
     add_custom_command(TARGET Telegram POST_BUILD
