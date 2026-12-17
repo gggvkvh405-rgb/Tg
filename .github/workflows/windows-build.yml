@@ -235,12 +235,14 @@ jobs:
       # Debug config on purpose: prepare runs with skip-release, so its libraries
       # are the debug variants (openssl out.dbg, tg_angle out/Debug, libavif
       # Debug, Qt debug-and-release) — same as upstream tdesktop win.yml.
+      # Parallelism capped at 2: the runner has 16 GB RAM and the giant
+      # qrc_*_Debug.cpp files hit cl.exe C1060 (out of heap space) at 4.
       - name: Configure and build ByAzen (Debug x64).
         run: |
           cd %TBUILD%\%REPO_NAME%\Telegram
           call configure.bat x64 -D TDESKTOP_API_TEST=ON -D CMAKE_CONFIGURATION_TYPES=Debug -D CMAKE_MSVC_DEBUG_INFORMATION_FORMAT= -D DESKTOP_APP_DISABLE_AUTOUPDATE=ON -D DESKTOP_APP_DISABLE_CRASH_REPORTS=ON -D Python3_ROOT_DIR=%LOCALAPPDATA%\Programs\Python\Python312
           if errorlevel 1 exit /b 1
-          cmake --build ..\out --config Debug --parallel
+          cmake --build ..\out --config Debug --parallel 2
           if errorlevel 1 exit /b 1
 
       - name: Package ByAzen-windows-x64.zip.
