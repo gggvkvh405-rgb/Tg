@@ -251,7 +251,11 @@ jobs:
           call configure.bat x64 -D TDESKTOP_API_TEST=ON -D CMAKE_CONFIGURATION_TYPES=Debug -D CMAKE_MSVC_DEBUG_INFORMATION_FORMAT= -D DESKTOP_APP_DISABLE_AUTOUPDATE=ON -D DESKTOP_APP_DISABLE_CRASH_REPORTS=ON -D Python3_ROOT_DIR=%LOCALAPPDATA%\Programs\Python\Python312
           if errorlevel 1 exit /b 1
           cmake --build ..\out --config Debug --parallel 2
-          if errorlevel 1 exit /b 1
+          if errorlevel 1 (
+            echo Some targets failed at parallel 2 (cl.exe heap), retrying serially...
+            cmake --build ..\out --config Debug --parallel 1
+            if errorlevel 1 exit /b 1
+          )
 
       - name: Package ByAzen-windows-x64.zip.
         shell: pwsh
