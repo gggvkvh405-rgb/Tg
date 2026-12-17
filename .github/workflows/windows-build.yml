@@ -252,7 +252,7 @@ jobs:
           if errorlevel 1 exit /b 1
           cmake --build ..\out --config Debug --parallel 2
           if errorlevel 1 (
-            echo Some targets failed at parallel 2 (cl.exe heap), retrying serially...
+            echo Some targets failed at parallel 2, retrying serially...
             cmake --build ..\out --config Debug --parallel 1
             if errorlevel 1 exit /b 1
           )
