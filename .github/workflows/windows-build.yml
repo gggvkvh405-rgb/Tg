@@ -213,7 +213,10 @@ jobs:
           if ($p.ExitCode -ne 0 -and $p.ExitCode -ne 3010) { exit $p.ExitCode }
           $pythonw = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312\pythonw.exe'
           if (!(Test-Path $pythonw)) { Write-Host "pythonw.exe not found at $pythonw"; exit 1 }
-          Write-Host "Python 3.12 installed to $pythonw"
+          $pyRoot = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312'
+          Add-Content -Path $env:GITHUB_PATH -Value $pyRoot
+          Add-Content -Path $env:GITHUB_PATH -Value (Join-Path $pyRoot 'Scripts')
+          Write-Host "Python 3.12 installed to $pyRoot (added to PATH for later steps)"
 
       - name: Configure and build ByAzen (Release x64).
         run: |
