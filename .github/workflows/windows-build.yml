@@ -71,6 +71,10 @@ jobs:
           submodules: recursive
           path: ${{ env.TBUILD }}\${{ env.REPO_NAME }}
 
+      - name: Link tdesktop layout.
+        shell: cmd
+        run: if not exist %TBUILD%\tdesktop mklink /J %TBUILD%\tdesktop %TBUILD%\%REPO_NAME%
+
       - name: First set up.
         shell: bash
         run: |
