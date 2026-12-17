@@ -2148,6 +2148,10 @@ winarm:
 win:
     cargo new --lib --vcs none tdesktop_rust
     cd tdesktop_rust
+    # wallet-engine pins every dependency exactly and serde =1.0.229 was
+    # yanked from crates.io, so a fresh resolution refuses to select it.
+    # Relax the exact pins (bindgen keeps its own lock, so it is skipped).
+    python -c "import pathlib;[p.write_text(p.read_text(encoding='utf-8').replace(chr(34)+'=',chr(34)),encoding='utf-8') for p in pathlib.Path('../wallet-engine').rglob('Cargo.toml') if 'bindgen' not in p.parts]"
     echo pub use ::tlottie;> src\\lib.rs
     echo pub use ::wallet_engine;>> src\\lib.rs
     cargo add --path ..\\tlottie --features c-api
