@@ -216,6 +216,20 @@ jobs:
           $pyRoot = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312'
           Add-Content -Path $env:GITHUB_PATH -Value $pyRoot
           Add-Content -Path $env:GITHUB_PATH -Value (Join-Path $pyRoot 'Scripts')
+          # The build root CMakeLists points Python3_EXECUTABLE at the prepare-built
+          # venv (ThirdParty\python), whose base interpreter was the runner toolcache
+          # python. Installing the same 3.12.10 version repairs/removes that toolcache
+          # copy, so retarget the venv at the interpreter we just installed.
+          $venvCfg = Join-Path $env:TBUILD 'ThirdParty\python\pyvenv.cfg'
+          if (Test-Path $venvCfg) {
+            $lines = Get-Content -Path $venvCfg | ForEach-Object {
+              if ($_ -like 'home = *') { 'home = ' + $pyRoot } else { $_ }
+            }
+            Set-Content -Path $venvCfg -Value $lines -Encoding ascii
+            Write-Host "Repaired venv base -> $pyRoot"
+          } else {
+            Write-Host "Note: no venv pyvenv.cfg at $venvCfg"
+          }
           Write-Host "Python 3.12 installed to $pyRoot (added to PATH for later steps)"
 
       - name: Configure and build ByAzen (Release x64).
