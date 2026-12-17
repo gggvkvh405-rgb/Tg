@@ -201,6 +201,14 @@ jobs:
           path: ${{ env.LibrariesPath }}
           key: ${{ runner.OS }}-x64-libs-${{ env.CACHE_KEY }}-${{ github.run_id }}
 
+      # Frees ~10-15 GB (Qt/openssl intermediate files and source checkouts in
+      # Libraries) — the Debug build's out/ directory needs the room, otherwise
+      # cl.exe dies with C1060/C1085 (out of heap / no space left on device).
+      # Keeps exactly what configure+build consume: *.lib/*.a/*.exe/*.h/include.
+      - name: Prune libraries disk usage.
+        shell: bash
+        run: bash "$TBUILD/$REPO_NAME/Telegram/build/libraries_prune.sh" "$LibrariesPath" tdesktop_rust/out -name '*.lib' -o -name '*.a' -o -name '*.exe' -o -name '*.h' -o -name '*.hpp' -o -name '*.inc' -o -name '*.cmake' -o -name '*.pc' -o -path '*/include/*' -o -path '*/objects-*' -o -path '*/cache_keys/*' -o -path '*/patches/*' -o -path '*/nv-codec-headers/*' -o -path '*/src/wallet_engine/*'
+
       - name: Install Python 3.12 (bundled plugin runtime).
         shell: pwsh
         run: |
