@@ -7,6 +7,9 @@ on:
         description: 'Run id holding the ByAzen-windows-x64 artifact'
         required: false
         default: '50255027336'
+  push:
+    paths:
+      - '.github/workflows/screenshots.yml'
 
 permissions:
   contents: read
@@ -22,7 +25,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          $rid = '${{ github.event.inputs.run_id }}'
+          $rid = '${{ github.event.inputs.run_id || '50255027336' }}'
+          if (-not $rid) { $rid = '50255027336' }
           Write-Host "downloading artifact from run $rid"
           gh run download $rid -R $env:GITHUB_REPOSITORY -n ByAzen-windows-x64 -D dl
           if ($LASTEXITCODE -ne 0) { throw 'artifact download failed' }
