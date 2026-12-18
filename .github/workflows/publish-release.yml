@@ -1,0 +1,50 @@
+name: Publish release asset
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/publish-release.yml'
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    name: Attach ByAzen-windows-x64 to the byazen-latest release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Find newest ByAzen-windows-x64 artifact
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          data=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=ByAzen-windows-x64&per_page=10")
+          id=$(printf '%s' "$data" | jq -r '[.artifacts[] | select(.expired == false)][0].id')
+          run=$(printf '%s' "$data" | jq -r '[.artifacts[] | select(.expired == false)][0].workflow_run.id')
+          if [ -z "$id" ] || [ "$id" = "null" ]; then echo 'no live ByAzen-windows-x64 artifact found'; exit 1; fi
+          echo "ARTIFACT_ID=$id" >> "$GITHUB_ENV"
+          echo "SRC_RUN=$run" >> "$GITHUB_ENV"
+          echo "using artifact $id from run $run"
+
+      - name: Download the artifact
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh run download "$SRC_RUN" -R "$GITHUB_REPOSITORY" -n ByAzen-windows-x64 -D dl
+          ls -la dl
+
+      - name: Create or update release byazen-latest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          zip=$(ls dl/*.zip | head -n 1)
+          echo "uploading $zip"
+          if gh release view byazen-latest >/dev/null 2>&1; then
+            gh release upload byazen-latest "$zip" --clobber
+          else
+            gh release create byazen-latest "$zip" \
+              --title "ByAzen Windows x64 (latest CI build)" \
+              --notes "Auto-published from the newest green windows-build run. Portable zip: ByAzen.exe + bundled Python runtime, built from source."
+          fi
+          gh release view byazen-latest --json assets,tagName --jq '"tag=\(.tagName)", (.assets[] | "\(.name) \(.size) \(.browser_download_url)")'
