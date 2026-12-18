@@ -327,7 +327,10 @@ jobs:
           Write-Host "$imp"
           if ("$imp" -notmatch 'imports-ok') { Write-Host 'IMPORT CHECK FAILED'; exit 1 }
           $proxyScript = Join-Path $pyDir 'tgws\exd_tgws.py'
-          $proxyProc = Start-Process -FilePath $pyExe -ArgumentList @('-I', $proxyScript, "$PID", '--port', '18443', '--secret', '0123456789abcdef0123456789abcdef') -PassThru -WindowStyle Hidden
+          $proxyLog = Join-Path $env:TBUILD 'tgws-smoke.log'
+          $proxyOut = Join-Path $env:TBUILD 'tgws-smoke-out.log'
+          Remove-Item $proxyLog, $proxyOut -Force -ErrorAction SilentlyContinue
+          $proxyProc = Start-Process -FilePath $pyExe -ArgumentList @('-I', $proxyScript, "$PID", '--port', '18443', '--secret', '0123456789abcdef0123456789abcdef') -PassThru -WindowStyle Hidden -RedirectStandardError $proxyLog -RedirectStandardOutput $proxyOut
           $proxyUp = $false
           for ($i = 0; $i -lt 24; $i++) {
             Start-Sleep -Milliseconds 500
@@ -335,9 +338,16 @@ jobs:
             try { $tc = New-Object Net.Sockets.TcpClient; $tc.Connect('127.0.0.1', 18443); $tc.Close(); $proxyUp = $true; break } catch {}
           }
           if ($proxyProc.HasExited) { Write-Host "proxy process exited early with code $($proxyProc.ExitCode)" }
-          if (!$proxyUp) { Write-Host 'WS-PROXY SMOKE TEST FAILED: port 18443 never opened'; exit 1 }
+          if (!$proxyUp) { Write-Host 'WS-PROXY SMOKE TEST FAILED: port 18443 never opened'; Get-Content $proxyLog -Tail 40 -ErrorAction SilentlyContinue; exit 1 }
           Write-Host 'WS-PROXY SMOKE TEST OK (imports + bind on 18443)'
+
+          # --- E2E: tdesktop-mirrored handshake + upstream route through the proxy ---
+          $e2e = Join-Path $env:TBUILD "$env:REPO_NAME\Telegram\build\ci\e2e_wsproxy.py"
+          & $pyExe $e2e --port 18443 --secret 0123456789abcdef0123456789abcdef --log $proxyLog --tgws (Join-Path $pyDir 'tgws')
+          $e2eCode = $LASTEXITCODE
           Stop-Process -Id $proxyProc.Id -Force -ErrorAction SilentlyContinue
+          if ($e2eCode -ne 0) { Write-Host "WS-PROXY E2E TEST FAILED (exit $e2eCode)"; exit 1 }
+          Write-Host 'WS-PROXY E2E TEST OK (handshake + upstream)'
 
           $zip = Join-Path $env:TBUILD 'ByAzen-windows-x64.zip'
           Remove-Item $zip -Force -ErrorAction SilentlyContinue
