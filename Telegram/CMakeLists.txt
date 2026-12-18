@@ -3022,18 +3022,13 @@ if (WIN32 AND EXISTS "${libs_loc}/python311/include/Python.h")
     )
 else()
     find_package(Python3 COMPONENTS Development REQUIRED)
-    # Official Python installers ship only the release import lib, but
-    # pyconfig.h does `#pragma comment(lib,"python312_d.lib")` in Debug
-    # builds. The CI workflow copies python312.lib -> python312_d.lib before
-    # configure; link that file itself so the CMake link line and the pragma
-    # share one base name (link.exe dedups defaultlibs by name), and expose
-    # its directory via /LIBPATH so the bare pragma name always resolves.
+    # Release import lib by full path. In Release builds pyconfig.h emits
+    # `#pragma comment(lib,"python312.lib")` — link.exe deduplicates it
+    # against this identical input (same mechanism as python312_d.lib in
+    # Debug, proven in CI), and target_link_directories lets the bare
+    # pragma name resolve from the installer's lib dir as a fallback.
     get_filename_component(_byazen_py3_libdir "${Python3_LIBRARY_RELEASE}" DIRECTORY)
-    if (EXISTS "${_byazen_py3_libdir}/python312_d.lib")
-        set(Python3_LIBRARIES "${_byazen_py3_libdir}/python312_d.lib")
-    else()
-        set(Python3_LIBRARIES ${Python3_LIBRARY_RELEASE})
-    endif()
+    set(Python3_LIBRARIES ${Python3_LIBRARY_RELEASE})
     target_include_directories(Telegram PRIVATE ${Python3_INCLUDE_DIRS})
     target_link_directories(Telegram PRIVATE "${_byazen_py3_libdir}")
     target_link_libraries(Telegram PRIVATE ${Python3_LIBRARIES})

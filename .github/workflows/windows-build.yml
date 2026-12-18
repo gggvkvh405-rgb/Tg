@@ -29,7 +29,7 @@ permissions:
 
 jobs:
   windows:
-    name: Build ByAzen x64 (Debug)
+    name: Build ByAzen x64 (Release)
     runs-on: windows-latest
 
     env:
@@ -168,7 +168,7 @@ jobs:
           set PYTHONUNBUFFERED=1
           set CARGO_INCREMENTAL=0
           set LOG=%TBUILD%\prepare_log.txt
-          call %TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat skip-release silent > "%LOG%" 2>&1
+          call %TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat silent > "%LOG%" 2>&1
           set RC=%ERRORLEVEL%
           if not "%RC%"=="0" ( echo prepare failed with code %RC% > "%TBUILD%\prepare_failed.txt" & exit /b %RC% )
 
@@ -202,8 +202,8 @@ jobs:
           key: ${{ runner.OS }}-x64-libs-${{ env.CACHE_KEY }}-${{ github.run_id }}
 
       # Frees ~10-15 GB (Qt/openssl intermediate files and source checkouts in
-      # Libraries) — the Debug build's out/ directory needs the room, otherwise
-      # cl.exe dies with C1060/C1085 (out of heap / no space left on device).
+      # Libraries) — the Release build's out/ directory needs the room,
+      # otherwise cl.exe dies with C1060 (out of heap / no space left).
       # Keeps exactly what configure+build consume: *.lib/*.a/*.exe/*.h/include.
       - name: Prune libraries disk usage.
         shell: bash
@@ -240,36 +240,33 @@ jobs:
           }
           Write-Host "Python 3.12 installed to $pyRoot (added to PATH for later steps)"
 
-      # Debug config on purpose: prepare runs with skip-release, so its libraries
-      # are the debug variants (openssl out.dbg, tg_angle out/Debug, libavif
-      # Debug, Qt debug-and-release) — same as upstream tdesktop win.yml.
-      # Parallelism capped at 2: the runner has 16 GB RAM and the giant
-      # qrc_*_Debug.cpp files hit cl.exe C1060 (out of heap space) at 4.
-      - name: Configure and build ByAzen (Debug x64).
+      # Release config: prepare runs WITHOUT skip-release so third-party
+      # libraries carry their release variants (openssl out/, tg_angle
+      # Release, Qt release plugins). A Debug build would need the debug
+      # CPython DLL (Py_DEBUG symbols) and the MSVC debug CRT on user
+      # machines — not shippable.
+      # Parallelism capped at 2: the runner has 16 GB RAM, the giant
+      # qrc_*_Release.cpp files risk cl.exe C1060 (out of heap space) at 4.
+      - name: Configure and build ByAzen (Release x64).
         run: |
           cd %TBUILD%\%REPO_NAME%\Telegram
-          REM CPython's pyconfig.h auto-links python312_d.lib in Debug builds,
-          REM but official installers ship only the release import lib.
-          REM A copy satisfies the pragma; the import lib still resolves to
-          REM python312.dll at runtime.
-          copy /Y "%LOCALAPPDATA%\Programs\Python\Python312\libs\python312.lib" "%LOCALAPPDATA%\Programs\Python\Python312\libs\python312_d.lib" >nul
-          if errorlevel 1 exit /b 1
-          dir "%LOCALAPPDATA%\Programs\Python\Python312\libs\python312*.lib"
-          REM The pragma requests the bare name, which link.exe resolves via LIB.
+          REM Help link.exe resolve CPython's pragma (python312.lib) from the
+          REM official installer's lib dir; CMake links the same import lib
+          REM by full path and link.exe deduplicates the identical input.
           set "LIB=%LIB%;%LOCALAPPDATA%\Programs\Python\Python312\libs"
-          call configure.bat x64 -D TDESKTOP_API_TEST=ON -D CMAKE_CONFIGURATION_TYPES=Debug -D CMAKE_MSVC_DEBUG_INFORMATION_FORMAT= -D DESKTOP_APP_DISABLE_AUTOUPDATE=ON -D DESKTOP_APP_DISABLE_CRASH_REPORTS=ON -D Python3_ROOT_DIR=%LOCALAPPDATA%\Programs\Python\Python312
+          call configure.bat x64 -D TDESKTOP_API_TEST=ON -D CMAKE_CONFIGURATION_TYPES=Release -D CMAKE_MSVC_DEBUG_INFORMATION_FORMAT= -D DESKTOP_APP_DISABLE_AUTOUPDATE=ON -D DESKTOP_APP_DISABLE_CRASH_REPORTS=ON -D Python3_ROOT_DIR=%LOCALAPPDATA%\Programs\Python\Python312
           if errorlevel 1 exit /b 1
-          cmake --build ..\out --config Debug --parallel 2
+          cmake --build ..\out --config Release --parallel 2
           if errorlevel 1 (
             echo Some targets failed at parallel 2, retrying serially...
-            cmake --build ..\out --config Debug --parallel 1
+            cmake --build ..\out --config Release --parallel 1
             if errorlevel 1 exit /b 1
           )
 
       - name: Package ByAzen-windows-x64.zip.
         shell: pwsh
         run: |
-          $out = Join-Path $env:TBUILD "$env:REPO_NAME\out\Debug"
+          $out = Join-Path $env:TBUILD "$env:REPO_NAME\out\Release"
           $artifact = Join-Path $env:TBUILD 'artifact'
           Remove-Item -Recurse -Force $artifact -ErrorAction SilentlyContinue
           New-Item -ItemType Directory -Force -Path $artifact | Out-Null
