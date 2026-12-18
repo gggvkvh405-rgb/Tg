@@ -3022,10 +3022,20 @@ if (WIN32 AND EXISTS "${libs_loc}/python311/include/Python.h")
     )
 else()
     find_package(Python3 COMPONENTS Development REQUIRED)
-    # Debug builds would link python312_d.lib through Python3_LIBRARIES, but
-    # official Python installers ship only the release import lib - force it.
-    set(Python3_LIBRARIES ${Python3_LIBRARY_RELEASE})
+    # Official Python installers ship only the release import lib, but
+    # pyconfig.h does `#pragma comment(lib,"python312_d.lib")` in Debug
+    # builds. The CI workflow copies python312.lib -> python312_d.lib before
+    # configure; link that file itself so the CMake link line and the pragma
+    # share one base name (link.exe dedups defaultlibs by name), and expose
+    # its directory via /LIBPATH so the bare pragma name always resolves.
+    get_filename_component(_byazen_py3_libdir "${Python3_LIBRARY_RELEASE}" DIRECTORY)
+    if (EXISTS "${_byazen_py3_libdir}/python312_d.lib")
+        set(Python3_LIBRARIES "${_byazen_py3_libdir}/python312_d.lib")
+    else()
+        set(Python3_LIBRARIES ${Python3_LIBRARY_RELEASE})
+    endif()
     target_include_directories(Telegram PRIVATE ${Python3_INCLUDE_DIRS})
+    target_link_directories(Telegram PRIVATE "${_byazen_py3_libdir}")
     target_link_libraries(Telegram PRIVATE ${Python3_LIBRARIES})
     add_custom_command(TARGET Telegram POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_CURRENT_SOURCE_DIR}/SourceFiles/extera/python $<TARGET_FILE_DIR:Telegram>/python/extera
