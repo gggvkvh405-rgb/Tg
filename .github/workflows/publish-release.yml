@@ -52,3 +52,4 @@ jobs:
           fi
           gh release view byazen-latest -R "$GITHUB_REPOSITORY" --json assets,tagName --jq '"tag=\(.tagName)", (.assets[] | "\(.name) \(.size) \(.browser_download_url)")'
 # refresh
+# refresh
