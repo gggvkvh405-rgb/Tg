@@ -15,6 +15,9 @@ jobs:
     name: Attach ByAzen-windows-x64 to the byazen-latest release
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
       - name: Find newest ByAzen-windows-x64 artifact
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -40,11 +43,11 @@ jobs:
         run: |
           zip=$(ls dl/*.zip | head -n 1)
           echo "uploading $zip"
-          if gh release view byazen-latest >/dev/null 2>&1; then
-            gh release upload byazen-latest "$zip" --clobber
+          if gh release view byazen-latest -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload byazen-latest "$zip" -R "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create byazen-latest "$zip" \
+            gh release create byazen-latest "$zip" -R "$GITHUB_REPOSITORY" \
               --title "ByAzen Windows x64 (latest CI build)" \
               --notes "Auto-published from the newest green windows-build run. Portable zip: ByAzen.exe + bundled Python runtime, built from source."
           fi
-          gh release view byazen-latest --json assets,tagName --jq '"tag=\(.tagName)", (.assets[] | "\(.name) \(.size) \(.browser_download_url)")'
+          gh release view byazen-latest -R "$GITHUB_REPOSITORY" --json assets,tagName --jq '"tag=\(.tagName)", (.assets[] | "\(.name) \(.size) \(.browser_download_url)")'
