@@ -1,0 +1,14 @@
+group material;
+boxRadius: 20px;
+// The MD3 radius is 20px, but boxPadding stayed at the base value (24px top
+// 14px), which left the first text line sitting inside the corner arc.
+boxPadding: margins(24px, 18px, 24px, 10px);
+boxTitleFont: font(18px semibold);
+defaultBoxButton: RoundButton(defaultBoxButton) {
+	height: 38px;
+	textTop: 10px;
+}
+defaultBox: Box(defaultBox) {
+	buttonHeight: 38px;
+}
+mainMenuRadius: 16px;

@@ -1,0 +1,321 @@
+name: Windows Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['**']
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+      - '!docs/building-win*.md'
+      - 'changelog.txt'
+      - 'LEGAL'
+      - 'LICENSE'
+      - '.github/**'
+      - '!.github/workflows/windows-build.yml'
+      - 'lib/xdg/**'
+      - 'Telegram/SourceFiles/platform/linux/**'
+      - 'Telegram/SourceFiles/platform/mac/**'
+      - 'Telegram/Telegram/**'
+      - 'Telegram/configure.sh'
+      - 'Telegram/Telegram.plist'
+
+concurrency:
+  group: windows-build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Build ByAzen x64 (Release)
+    runs-on: windows-latest
+
+    env:
+      PREPARE_PATH: Telegram/build/prepare/prepare.py
+
+    defaults:
+      run:
+        shell: cmd
+
+    steps:
+      - name: Clean up preinstalled software.
+        shell: pwsh
+        run: |
+          $before = (Get-PSDrive C).Free / 1GB
+          Get-Service docker -ErrorAction SilentlyContinue | Stop-Service -ErrorAction SilentlyContinue
+          wsl --shutdown 2> $null
+          Remove-Item "C:\Android\android-sdk", "C:\Program Files\dotnet", "C:\Miniconda", "C:\msys64", "$env:USERPROFILE\.cargo", "$env:USERPROFILE\.rustup", "$env:LOCALAPPDATA\Docker", "C:\ProgramData\DockerDesktop", "C:\Program Files\PostgreSQL", "C:\PostgreSQL", "C:\Program Files\MongoDB", "C:\Program Files\MySQL" -Recurse -Force -ErrorAction SilentlyContinue
+          Remove-Item "C:\ghcup", "C:\cabal", "C:\Program Files\LLVM", "C:\vcpkg", "C:\tools\kotlinc", "C:\tools\php", "C:\tools\Apache24", "C:\tools\nginx-*", "C:\tools\selenium", "C:\SeleniumWebDrivers", "C:\Program Files\R", "C:\Program Files (x86)\R", "C:\rtools*" -Recurse -Force -ErrorAction SilentlyContinue
+          Remove-Item "C:\Program Files\Google\Chrome*", "C:\Program Files (x86)\Google\Chrome*", "C:\Program Files\Mozilla Firefox*", "C:\ProgramData\Package Cache" -Recurse -Force -ErrorAction SilentlyContinue
+          Remove-Item C:\hostedtoolcache\windows\Go*, C:\hostedtoolcache\windows\Ruby*, C:\hostedtoolcache\windows\PyPy*, C:\hostedtoolcache\windows\Java_*, C:\hostedtoolcache\windows\NuGet* -Recurse -Force -ErrorAction SilentlyContinue
+          Get-ChildItem "C:\ProgramData\Microsoft\VisualStudio\Packages" -Exclude _Instances -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+          Write-Host ('{0:N1} GB -> {1:N1} GB free' -f $before, ((Get-PSDrive C).Free / 1GB))
+          exit 0
+
+      - name: Prepare directories.
+        run: |
+          mkdir %userprofile%\TBuild\Libraries
+          mklink /d %GITHUB_WORKSPACE%\TBuild %userprofile%\TBuild
+          echo TBUILD=%GITHUB_WORKSPACE%\TBuild>>%GITHUB_ENV%
+          echo LibrariesPath=%GITHUB_WORKSPACE%\TBuild\Libraries\win64>>%GITHUB_ENV%
+
+      - name: Get repository name.
+        shell: bash
+        run: echo "REPO_NAME=${GITHUB_REPOSITORY##*/}" >> $GITHUB_ENV
+
+      - name: Checkout ByAzen with submodules.
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          path: ${{ env.TBUILD }}\${{ env.REPO_NAME }}
+
+      - name: Link tdesktop layout.
+        shell: cmd
+        run: if not exist %TBUILD%\tdesktop mklink /J %TBUILD%\tdesktop %TBUILD%\%REPO_NAME%
+
+      - name: First set up.
+        shell: bash
+        run: |
+          DOCPATH=$TBUILD/$REPO_NAME/docs/building-win.md
+          SDK="$(grep "SDK version" $DOCPATH | sed -r 's/.*\*\*(.*)\*\* SDK version.*/\1/')"
+          echo "SDK=$SDK" >> $GITHUB_ENV
+
+          sed -i '/CMAKE_${lang}_FLAGS_DEBUG_INIT/s/${_Zi}//' "$PROGRAMFILES"/CMake/share/cmake*/Modules/Platform/Windows-MSVC.cmake
+
+          echo "$(sha256sum $TBUILD/$REPO_NAME/$PREPARE_PATH | awk '{ print $1 }')" >> CACHE_KEY.txt
+          echo "$SDK" >> CACHE_KEY.txt
+          echo "CACHE_KEY=$(sha256sum CACHE_KEY.txt | awk '{ print $1 }')" >> $GITHUB_ENV
+
+      - uses: Eden-CI/msvc-dev-cmd@master
+        name: Native Tools Command Prompt.
+        with:
+          arch: x64
+          sdk: ${{ env.SDK }}
+          toolset: '14.44'
+
+      - name: NuGet sources.
+        run: |
+          nuget sources Disable -Name "Microsoft Visual Studio Offline Packages"
+          nuget sources Add -Source https://api.nuget.org/v3/index.json & exit 0
+
+      - name: Toolchain info.
+        shell: pwsh
+        run: |
+          $lines = @()
+          try { $lines += (cl 2>&1 | Select-Object -First 2 | Out-String).Trim() } catch { $lines += 'cl not found' }
+          $lines += "WindowsSDKVersion=$env:WindowsSDKVersion"
+          $lines += "VCToolsVersion=$env:VCToolsVersion"
+          $lines += "TBUILD=$env:TBUILD"
+          ($lines -join "`n") + "`n" | Add-Content -Path $env:GITHUB_STEP_SUMMARY -Encoding utf8
+
+      - name: ThirdParty cache restore.
+        id: cache-third-party
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ env.TBUILD }}\ThirdParty
+          key: ${{ runner.OS }}-${{ runner.arch }}-third-party-${{ env.CACHE_KEY }}
+          restore-keys: |
+            ${{ runner.OS }}-${{ runner.arch }}-third-party-
+
+      - name: Libraries cache restore.
+        id: cache-libs
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ env.LibrariesPath }}
+          key: ${{ runner.OS }}-x64-libs-${{ env.CACHE_KEY }}
+          restore-keys: |
+            ${{ runner.OS }}-x64-libs-
+
+      - name: Ensure jom.
+        shell: pwsh
+        run: |
+          $jomDir = Join-Path $env:TBUILD 'ThirdParty\jom'
+          $jomExe = Join-Path $jomDir 'jom.exe'
+          if (Test-Path $jomExe) {
+            Write-Host "jom already present: $jomExe"
+          } else {
+            New-Item -ItemType Directory -Force -Path $jomDir | Out-Null
+            $zip = Join-Path $env:RUNNER_TEMP 'jom.zip'
+            $ok = $false
+            foreach ($url in @(
+              'https://master.qt.io/official_releases/jom/jom_1_1_3.zip',
+              'https://download.qt.io/official_releases/jom/jom_1_1_3.zip'
+            )) {
+              try {
+                Invoke-WebRequest $url -OutFile $zip -TimeoutSec 120
+                $ok = $true
+                break
+              } catch {
+                Write-Host "download failed: $url -- $($_.Exception.Message)"
+              }
+            }
+            if (-not $ok) { throw 'Could not download jom.zip' }
+            $tmp = Join-Path $env:RUNNER_TEMP 'jom-extract'
+            Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
+            Expand-Archive $zip -DestinationPath $tmp
+            $found = Get-ChildItem -Path $tmp -Recurse -Filter jom.exe | Select-Object -First 1
+            if (-not $found) { throw 'jom.exe not found inside jom.zip' }
+            Copy-Item $found.FullName -Destination $jomExe -Force
+            Write-Host "jom installed: $jomExe"
+          }
+          if (-not (Test-Path $jomExe)) { throw 'jom.exe still missing' }
+
+      - name: ThirdParty and libraries.
+        shell: cmd
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set PYTHONUNBUFFERED=1
+          set CARGO_INCREMENTAL=0
+          set LOG=%TBUILD%\prepare_log.txt
+          call %TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat silent > "%LOG%" 2>&1
+          set RC=%ERRORLEVEL%
+          if not "%RC%"=="0" ( echo prepare failed with code %RC% > "%TBUILD%\prepare_failed.txt" & exit /b %RC% )
+
+      - name: Prepare log summary.
+        if: always()
+        shell: pwsh
+        run: |
+          $log = Join-Path $env:TBUILD 'prepare_log.txt'
+          $failed = Test-Path (Join-Path $env:TBUILD 'prepare_failed.txt')
+          $tail = @(Get-Content $log -Tail 500 -ErrorAction SilentlyContinue)
+          $disk = [math]::Round((Get-PSDrive C).Free / 1GB, 1)
+          $lines = @($(if ($failed) { '## prepare.py FAILED' } else { '## prepare log (tail)' }), '', '```', ($tail | Select-Object -Last 300), '```', "C: free $disk GB")
+          $lines | Add-Content -Path $env:GITHUB_STEP_SUMMARY -Encoding utf8
+          if ($failed -and $tail.Count -gt 0) {
+            $errTail = ($tail | Select-Object -Last 80) -join "`n"
+            Write-Host "::error title=Prepare failed::$errTail"
+          }
+
+      - name: ThirdParty cache save.
+        if: always()
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ env.TBUILD }}\ThirdParty
+          key: ${{ runner.OS }}-${{ runner.arch }}-third-party-${{ env.CACHE_KEY }}-${{ github.run_id }}
+
+      - name: Libraries cache save.
+        if: always()
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ env.LibrariesPath }}
+          key: ${{ runner.OS }}-x64-libs-${{ env.CACHE_KEY }}-${{ github.run_id }}
+
+      # Frees ~10-15 GB (Qt/openssl intermediate files and source checkouts in
+      # Libraries) — the Release build's out/ directory needs the room,
+      # otherwise cl.exe dies with C1060 (out of heap / no space left).
+      # Keeps exactly what configure+build consume: *.lib/*.a/*.exe/*.h/include.
+      - name: Prune libraries disk usage.
+        shell: bash
+        run: bash "$TBUILD/$REPO_NAME/Telegram/build/libraries_prune.sh" "$LibrariesPath" tdesktop_rust/out -name '*.lib' -o -name '*.a' -o -name '*.exe' -o -name '*.h' -o -name '*.hpp' -o -name '*.inc' -o -name '*.cmake' -o -name '*.pc' -o -path '*/include/*' -o -path '*/objects-*' -o -path '*/cache_keys/*' -o -path '*/patches/*' -o -path '*/nv-codec-headers/*' -o -path '*/src/wallet_engine/*'
+
+      - name: Install Python 3.12 (bundled plugin runtime).
+        shell: pwsh
+        run: |
+          $ver = '3.12.10'
+          $installer = Join-Path $env:RUNNER_TEMP "python-$ver-amd64.exe"
+          $embed = Join-Path $env:RUNNER_TEMP "python-$ver-embed-amd64.zip"
+          Invoke-WebRequest "https://www.python.org/ftp/python/$ver/python-$ver-amd64.exe" -OutFile $installer
+          Invoke-WebRequest "https://www.python.org/ftp/python/$ver/python-$ver-embed-amd64.zip" -OutFile $embed
+          $p = Start-Process -FilePath $installer -Wait -PassThru -ArgumentList '/quiet','InstallAllUsers=0','PrependPath=0','Include_test=0','AssociateFiles=0','Shortcuts=0'
+          if ($p.ExitCode -ne 0 -and $p.ExitCode -ne 3010) { exit $p.ExitCode }
+          $pythonw = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312\pythonw.exe'
+          if (!(Test-Path $pythonw)) { Write-Host "pythonw.exe not found at $pythonw"; exit 1 }
+          $pyRoot = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312'
+          Add-Content -Path $env:GITHUB_PATH -Value $pyRoot
+          Add-Content -Path $env:GITHUB_PATH -Value (Join-Path $pyRoot 'Scripts')
+          # The build root CMakeLists points Python3_EXECUTABLE at the prepare-built
+          # venv (ThirdParty\python), whose base interpreter was the runner toolcache
+          # python. Installing the same 3.12.10 version repairs/removes that toolcache
+          # copy, so retarget the venv at the interpreter we just installed.
+          $venvCfg = Join-Path $env:TBUILD 'ThirdParty\python\pyvenv.cfg'
+          if (Test-Path $venvCfg) {
+            $lines = Get-Content -Path $venvCfg | ForEach-Object {
+              if ($_ -like 'home = *') { 'home = ' + $pyRoot } else { $_ }
+            }
+            Set-Content -Path $venvCfg -Value $lines -Encoding ascii
+            Write-Host "Repaired venv base -> $pyRoot"
+          } else {
+            Write-Host "Note: no venv pyvenv.cfg at $venvCfg"
+          }
+          Write-Host "Python 3.12 installed to $pyRoot (added to PATH for later steps)"
+
+      # Release config: prepare runs WITHOUT skip-release so third-party
+      # libraries carry their release variants (openssl out/, tg_angle
+      # Release, Qt release plugins). A Debug build would need the debug
+      # CPython DLL (Py_DEBUG symbols) and the MSVC debug CRT on user
+      # machines — not shippable.
+      # Parallelism capped at 2: the runner has 16 GB RAM, the giant
+      # qrc_*_Release.cpp files risk cl.exe C1060 (out of heap space) at 4.
+      - name: Configure and build ByAzen (Release x64).
+        run: |
+          cd %TBUILD%\%REPO_NAME%\Telegram
+          REM Help link.exe resolve CPython's pragma (python312.lib) from the
+          REM official installer's lib dir; CMake links the same import lib
+          REM by full path and link.exe deduplicates the identical input.
+          set "LIB=%LIB%;%LOCALAPPDATA%\Programs\Python\Python312\libs"
+          call configure.bat x64 -D TDESKTOP_API_TEST=ON -D CMAKE_CONFIGURATION_TYPES=Release -D CMAKE_MSVC_DEBUG_INFORMATION_FORMAT= -D DESKTOP_APP_DISABLE_AUTOUPDATE=ON -D DESKTOP_APP_DISABLE_CRASH_REPORTS=ON -D Python3_ROOT_DIR=%LOCALAPPDATA%\Programs\Python\Python312
+          if errorlevel 1 exit /b 1
+          cmake --build ..\out --config Release --parallel 2
+          if errorlevel 1 (
+            echo Some targets failed at parallel 2, retrying serially...
+            cmake --build ..\out --config Release --parallel 1
+            if errorlevel 1 exit /b 1
+          )
+
+      - name: Package ByAzen-windows-x64.zip.
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:TBUILD "$env:REPO_NAME\out\Release"
+          $artifact = Join-Path $env:TBUILD 'artifact'
+          Remove-Item -Recurse -Force $artifact -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force -Path $artifact | Out-Null
+
+          $exe = Join-Path $out 'ByAzen.exe'
+          if (!(Test-Path $exe)) {
+            $found = Get-ChildItem $out -Filter '*.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+            if (!$found) { Write-Host "No exe found in $out"; exit 1 }
+            $exe = $found.FullName
+          }
+          Move-Item $exe (Join-Path $artifact 'ByAzen.exe') -Force
+
+          # Bundled Python runtime next to the exe (python\extera\extera_host.py etc.)
+          $pyDir = Join-Path $artifact 'python'
+          New-Item -ItemType Directory -Force -Path $pyDir | Out-Null
+          $buildPy = Join-Path $out 'python'
+          if (Test-Path $buildPy) {
+            Copy-Item -Recurse (Join-Path $buildPy '*') $pyDir -Force
+          }
+          $embed = Join-Path $env:RUNNER_TEMP 'python-3.12.10-embed-amd64.zip'
+          Expand-Archive -Path $embed -DestinationPath $pyDir -Force
+          $pyInst = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312'
+          Copy-Item (Join-Path $pyInst 'python.exe') $pyDir -Force
+          Copy-Item (Join-Path $pyInst 'pythonw.exe') $pyDir -Force
+          $hostSrc = Join-Path $env:TBUILD "$env:REPO_NAME\Telegram\SourceFiles\extera\python"
+          $exteraDir = Join-Path $pyDir 'extera'
+          New-Item -ItemType Directory -Force -Path $exteraDir | Out-Null
+          Copy-Item -Recurse (Join-Path $hostSrc '*') $exteraDir -Force
+          $pth = Join-Path $pyDir 'python312._pth'
+          @(
+            'python312.zip',
+            '.',
+            'Lib',
+            'Lib\site-packages',
+            'import site'
+          ) | Set-Content -Path $pth -Encoding ascii
+
+          $zip = Join-Path $env:TBUILD 'ByAzen-windows-x64.zip'
+          Remove-Item $zip -Force -ErrorAction SilentlyContinue
+          Compress-Archive -Path (Join-Path $artifact '*') -DestinationPath $zip -Force
+          Get-Item $zip | Format-List Name, Length
+          Get-FileHash -Algorithm SHA256 $zip | Format-List Hash
+
+      - name: Upload artifact.
+        uses: actions/upload-artifact@v7
+        with:
+          name: ByAzen-windows-x64
+          path: ${{ env.TBUILD }}\ByAzen-windows-x64.zip
+          retention-days: 14
+          if-no-files-found: error

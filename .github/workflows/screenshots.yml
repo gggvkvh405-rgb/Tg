@@ -1,0 +1,151 @@
+name: Screenshots from built exe
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Run id holding the ByAzen-windows-x64 artifact'
+        required: false
+        default: '50255027336'
+  push:
+    paths:
+      - '.github/workflows/screenshots.yml'
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  capture:
+    name: Launch ByAzen and capture screenshots
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download ByAzen-windows-x64 artifact
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $rid = '${{ github.event.inputs.run_id || '50255027336' }}'
+          if (-not $rid) { $rid = '50255027336' }
+          Write-Host "downloading artifact from run $rid"
+          gh run download $rid -R $env:GITHUB_REPOSITORY -n ByAzen-windows-x64 -D dl
+          if ($LASTEXITCODE -ne 0) { throw 'artifact download failed' }
+          Get-ChildItem -Recurse dl | Select-Object FullName, Length
+
+      - name: Extract and locate ByAzen.exe
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem dl -Recurse -Filter *.zip | Select-Object -First 1
+          if (-not $zip) { throw 'zip not found inside artifact' }
+          Write-Host "extracting $($zip.FullName)"
+          Expand-Archive $zip.FullName -DestinationPath app -Force
+          $exe = Get-ChildItem app -Recurse -Filter ByAzen.exe |
+            Where-Object { $_.FullName -notmatch '\\python\\' } |
+            Select-Object -First 1
+          if (-not $exe) { throw 'ByAzen.exe not found' }
+          Write-Host "EXE=$($exe.FullName)"
+          # sanity: bundled runtime next to it?
+          $py = Join-Path $exe.DirectoryName 'python'
+          Write-Host "python dir present: $(Test-Path $py)"
+          $exe.FullName | Out-File -FilePath "$env:RUNNER_TEMP\exe_path.txt" -Encoding utf8
+
+      - name: Launch app and capture screenshots
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms
+          Add-Type -AssemblyName System.Drawing
+          Add-Type @"
+          using System;
+          using System.Runtime.InteropServices;
+          public class WinCap {
+            [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr hWnd, IntPtr hdcBlt, uint nFlags);
+            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT r);
+            [StructLayout(LayoutKind.Sequential)]
+            public struct RECT { public int Left; public int Top; public int Right; public int Bottom; }
+          }
+          "@
+          $exe = (Get-Content "$env:RUNNER_TEMP\exe_path.txt").Trim()
+          $outDir = Join-Path $env:RUNNER_TEMP 'shots'
+          New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+          $p = Start-Process -FilePath $exe -PassThru
+          Write-Host "started pid=$($p.Id)"
+          Start-Sleep -Seconds 3
+          if ($p.HasExited) { Write-Host "WARNING: exited early with code $($p.ExitCode)" }
+          $moments = @(12, 35, 70)
+          $t0 = Get-Date
+          foreach ($m in $moments) {
+            $wait = $m - ((Get-Date) - $t0).TotalSeconds
+            if ($wait -gt 0) { Start-Sleep -Seconds ([math]::Ceiling($wait)) }
+            $proc = Get-Process -Name ByAzen -ErrorAction SilentlyContinue |
+              Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
+            $title = if ($proc) { $proc.MainWindowTitle } else { '' }
+            $hwnd = if ($proc) { $proc.MainWindowHandle } else { [IntPtr]::Zero }
+            Write-Host "t=${m}s hwnd=$hwnd title=[$title]"
+            # 1) full virtual-screen capture
+            try {
+              $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+              $bmp = New-Object System.Drawing.Bitmap($b.Width, $b.Height)
+              $g = [System.Drawing.Graphics]::FromImage($bmp)
+              $g.CopyFromScreen($b.X, $b.Y, 0, 0, $bmp.Size)
+              $bmp.Save((Join-Path $outDir "shot${m}_screen.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+              $g.Dispose(); $bmp.Dispose()
+              Write-Host "  saved shot${m}_screen.png"
+            } catch { Write-Host "  screen capture failed: $_" }
+            # 2) PrintWindow of the main window (works without a visible desktop)
+            if ($hwnd -ne [IntPtr]::Zero) {
+              try {
+                $r = New-Object WinCap+RECT
+                [WinCap]::GetWindowRect($hwnd, [ref]$r) | Out-Null
+                $w = $r.Right - $r.Left; $h = $r.Bottom - $r.Top
+                if ($w -gt 0 -and $h -gt 0) {
+                  $bmp = New-Object System.Drawing.Bitmap($w, $h)
+                  $g = [System.Drawing.Graphics]::FromImage($bmp)
+                  $hdc = $g.GetHdc()
+                  [WinCap]::PrintWindow($hwnd, $hdc, 2) | Out-Null
+                  $g.ReleaseHdc($hdc); $g.Dispose()
+                  $bmp.Save((Join-Path $outDir "shot${m}_window.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+                  $bmp.Dispose()
+                  Write-Host "  saved shot${m}_window.png (${w}x${h})"
+                }
+              } catch { Write-Host "  window capture failed: $_" }
+            } else {
+              Write-Host "  no main window yet"
+            }
+          }
+          Get-ChildItem $outDir -Filter *.png | ForEach-Object { Write-Host "FILE $($_.Name) $($_.Length)" }
+          Get-Process -Name ByAzen -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+
+      - name: Upload screenshots artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ByAzen-screenshots
+          path: ${{ runner.temp }}/shots/*.png
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Commit screenshots to docs/screenshots
+        if: always()
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'shots'
+          if (-not (Test-Path $dir)) { Write-Host 'no shots dir'; exit 0 }
+          New-Item -ItemType Directory -Force -Path docs/screenshots | Out-Null
+          Copy-Item (Join-Path $dir '*.png') docs/screenshots -Force
+          git config user.name 'byazen-ci'
+          git config user.email 'ci@byazen.local'
+          git add docs/screenshots
+          git status --short
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) { Write-Host 'nothing to commit'; exit 0 }
+          git commit -m "ci: ByAzen.exe screenshots (run ${{ github.run_id }})"
+          $ref = '${{ github.ref_name }}'
+          for ($i = 0; $i -lt 3; $i++) {
+            git push origin "HEAD:refs/heads/$ref"
+            if ($LASTEXITCODE -eq 0) { break }
+            git pull --rebase origin $ref
+          }
+          if ($LASTEXITCODE -ne 0) { throw 'push failed' }
+          Write-Host "pushed screenshots to $ref"

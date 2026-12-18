@@ -1,0 +1,65 @@
+name: Quick Package (rebranded MawGram binary)
+
+# Fast fallback deliverable (~5-10 min): downloads the upstream MawGram
+# portable build, rebrands exe icon/version/strings to ByAzen and packages
+# it. Does NOT build from our source - the proper build is windows-build.yml.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['**']
+    paths:
+      - '.github/workflows/quick-package.yml'
+      - '.github/scripts/quick_rebrand.js'
+
+concurrency:
+  group: quick-package-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  quick:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download MawGram portable
+        shell: pwsh
+        run: |
+          curl.exe -L --fail -o mg.zip https://github.com/mawwki/MawGram/releases/download/v0.6.9.16-beta/MawGram-portable-x64.zip
+          if ($LASTEXITCODE -ne 0) { throw "download failed" }
+          Expand-Archive -Path mg.zip -DestinationPath mg
+          $exe = Get-ChildItem mg -Recurse -File -Filter *.exe |
+            Where-Object { $_.FullName -notmatch '\\python\\' } |
+            Sort-Object Length -Descending | Select-Object -First 1
+          if (-not $exe) { throw "portable exe not found" }
+          Write-Host "found: $($exe.FullName) ($([math]::Round($exe.Length/1MB,1)) MB)"
+
+      - name: Rebrand to ByAzen and package
+        shell: pwsh
+        run: |
+          npm install --no-save --no-package-lock rcedit png-to-ico
+          if ($LASTEXITCODE -ne 0) { throw "npm install failed" }
+          cmd /c "npx --yes png-to-ico Telegram\Resources\art\byazen.png > byazen.ico"
+          if (-not (Test-Path byazen.ico) -or (Get-Item byazen.ico).Length -lt 100) { throw "ico creation failed" }
+          $exe = Get-ChildItem mg -Recurse -File -Filter *.exe |
+            Where-Object { $_.FullName -notmatch '\\python\\' } |
+            Sort-Object Length -Descending | Select-Object -First 1
+          node .github/scripts/quick_rebrand.js $exe.FullName (Resolve-Path byazen.ico).Path
+          if ($LASTEXITCODE -ne 0) { throw "rebrand failed" }
+          $dir = $exe.DirectoryName
+          Move-Item $exe.FullName (Join-Path $dir "ByAzen.exe") -Force
+          Compress-Archive -Path (Join-Path $dir "*") -DestinationPath ByAzen-quick-x64.zip -Force
+          $zip = Get-Item ByAzen-quick-x64.zip
+          Write-Host "zip: $([math]::Round($zip.Length/1MB,1)) MB"
+          if ($zip.Length -lt 1MB) { throw "zip too small" }
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ByAzen-quick-x64
+          path: ByAzen-quick-x64.zip
+          retention-days: 14
+          if-no-files-found: error

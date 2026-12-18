@@ -1,0 +1,56 @@
+# Maintainer: gggvkvh405-rgb <https://github.com/gggvkvh405-rgb/Tg>
+# Arch Linux / CachyOS PKGBUILD for ByAzen (pre-built universal x86_64 binary)
+pkgname=byazen-bin
+pkgver=0.6.9.7
+pkgrel=1
+pkgdesc="ByAzen — Material 3 Expressive & Glass Telegram Desktop fork with Python plugins and built-in store"
+arch=('x86_64')
+url="https://github.com/gggvkvh405-rgb/Tg"
+license=('GPL-3.0-or-later')
+depends=('glibc' 'glib2' 'dbus' 'fontconfig' 'freetype2' 'libx11' 'libxcb' 'wayland' 'mesa' 'alsa-lib' 'hicolor-icon-theme')
+optdepends=(
+  'pipewire-pulse: audio playback & voice calls'
+  'xdg-desktop-portal: native Wayland file dialogs and screen sharing'
+)
+provides=('byazen')
+conflicts=('byazen')
+options=('!strip')
+source=("ByAzen-linux-x64-${pkgver}.tar.gz::https://github.com/gggvkvh405-rgb/Tg/releases/download/v${pkgver}-beta/ByAzen-linux-x64.tar.gz")
+sha256sums=('SKIP')
+
+package() {
+  install -dm755 "${pkgdir}/opt/byazen"
+  cp -a "${srcdir}/ByAzen/." "${pkgdir}/opt/byazen/"
+
+  install -dm755 "${pkgdir}/usr/bin"
+  ln -sf /opt/byazen/ByAzen "${pkgdir}/usr/bin/byazen"
+
+  if [ -f "${pkgdir}/opt/byazen/ByAzen.png" ]; then
+    install -Dm644 "${pkgdir}/opt/byazen/ByAzen.png" "${pkgdir}/usr/share/icons/hicolor/256x256/apps/byazen.png"
+  fi
+
+  install -dm755 "${pkgdir}/usr/share/applications"
+  cat > "${pkgdir}/usr/share/applications/byazen.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=ByAzen
+Comment=Material 3 Expressive & Glass Telegram client
+Exec=/usr/bin/byazen -- %u
+Icon=byazen
+Terminal=false
+Categories=Network;InstantMessaging;Chat;
+MimeType=x-scheme-handler/tg;application/x-byazen-plugin;
+StartupWMClass=ByAzen
+EOF
+
+  install -dm755 "${pkgdir}/usr/share/mime/packages"
+  cat > "${pkgdir}/usr/share/mime/packages/byazen-plugin.xml" <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-byazen-plugin">
+    <comment>ByAzen plugin</comment>
+    <glob pattern="*.plugin"/>
+  </mime-type>
+</mime-info>
+EOF
+}
