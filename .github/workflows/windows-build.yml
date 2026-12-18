@@ -293,6 +293,18 @@ jobs:
           $pyInst = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312'
           Copy-Item (Join-Path $pyInst 'python.exe') $pyDir -Force
           Copy-Item (Join-Path $pyInst 'pythonw.exe') $pyDir -Force
+          # The embeddable zip ships no extension modules at all (no _socket,
+          # _ssl, _ctypes, select, ...). Copy the full installer's DLLs so the
+          # stdlib (socket/ssl/urllib) can actually import at runtime.
+          $pyDlls = Join-Path $pyInst 'DLLs'
+          if (!(Test-Path $pyDlls)) { Write-Host "installer DLLs not found at $pyDlls"; exit 1 }
+          New-Item -ItemType Directory -Force -Path (Join-Path $pyDir 'DLLs') | Out-Null
+          Copy-Item -Recurse (Join-Path $pyDlls '*') (Join-Path $pyDir 'DLLs') -Force
+          # Packages the ws-proxy imports at startup that are NOT in tgws_lib:
+          # certifi + httpx (proxy.utils, proxy.cf_h2, proxy.h2_transport) and
+          # cryptography (proxy._aes). Install into the bundled site-packages.
+          python -m pip install --no-warn-script-location --upgrade --target (Join-Path $pyDir 'Lib\site-packages') httpx cryptography
+          if ($LASTEXITCODE -ne 0) { Write-Host 'pip install of ws-proxy deps failed'; exit 1 }
           $hostSrc = Join-Path $env:TBUILD "$env:REPO_NAME\Telegram\SourceFiles\extera\python"
           $exteraDir = Join-Path $pyDir 'extera'
           New-Item -ItemType Directory -Force -Path $exteraDir | Out-Null
@@ -303,8 +315,29 @@ jobs:
             '.',
             'Lib',
             'Lib\site-packages',
+            'DLLs',
             'import site'
           ) | Set-Content -Path $pth -Encoding ascii
+
+          # --- Smoke test: the exact shipped layout must boot the ws-proxy ---
+          $env:EXD_TGWS_LIB = Join-Path $pyDir 'Lib\site-packages'
+          $env:PATH = (Join-Path $pyDir 'DLLs') + ';' + $pyDir + ';' + $env:PATH
+          $pyExe = Join-Path $pyDir 'python.exe'
+          $imp = & $pyExe -I -c "import socket, ssl, httpx, certifi, h2, hpack, hyperframe, cryptography; print('imports-ok')" 2>&1
+          Write-Host "$imp"
+          if ("$imp" -notmatch 'imports-ok') { Write-Host 'IMPORT CHECK FAILED'; exit 1 }
+          $proxyScript = Join-Path $pyDir 'tgws\exd_tgws.py'
+          $proxyProc = Start-Process -FilePath $pyExe -ArgumentList @('-I', $proxyScript, "$PID", '--port', '18443', '--secret', '0123456789abcdef0123456789abcdef') -PassThru -WindowStyle Hidden
+          $proxyUp = $false
+          for ($i = 0; $i -lt 24; $i++) {
+            Start-Sleep -Milliseconds 500
+            if ($proxyProc.HasExited) { break }
+            try { $tc = New-Object Net.Sockets.TcpClient; $tc.Connect('127.0.0.1', 18443); $tc.Close(); $proxyUp = $true; break } catch {}
+          }
+          if ($proxyProc.HasExited) { Write-Host "proxy process exited early with code $($proxyProc.ExitCode)" }
+          if (!$proxyUp) { Write-Host 'WS-PROXY SMOKE TEST FAILED: port 18443 never opened'; exit 1 }
+          Write-Host 'WS-PROXY SMOKE TEST OK (imports + bind on 18443)'
+          Stop-Process -Id $proxyProc.Id -Force -ErrorAction SilentlyContinue
 
           $zip = Join-Path $env:TBUILD 'ByAzen-windows-x64.zip'
           Remove-Item $zip -Force -ErrorAction SilentlyContinue
