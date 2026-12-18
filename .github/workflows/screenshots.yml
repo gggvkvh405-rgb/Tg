@@ -12,7 +12,7 @@ on:
       - '.github/workflows/screenshots.yml'
 
 permissions:
-  contents: read
+  contents: write
   actions: read
 
 jobs:
@@ -20,6 +20,9 @@ jobs:
     name: Launch ByAzen and capture screenshots
     runs-on: windows-latest
     steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
       - name: Download ByAzen-windows-x64 artifact
         shell: pwsh
         env:
@@ -123,18 +126,26 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-      - name: Emit base64 copies to log (fallback retrieval)
-        shell: pwsh
+      - name: Commit screenshots to docs/screenshots
         if: always()
+        shell: pwsh
         run: |
           $dir = Join-Path $env:RUNNER_TEMP 'shots'
           if (-not (Test-Path $dir)) { Write-Host 'no shots dir'; exit 0 }
-          foreach ($f in Get-ChildItem $dir -Filter *.png) {
-            Write-Host "B64:$($f.Name):BEGIN"
-            $b64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes($f.FullName))
-            for ($i = 0; $i -lt $b64.Length; $i += 3000) {
-              $len = [math]::Min(3000, $b64.Length - $i)
-              Write-Host $b64.Substring($i, $len)
-            }
-            Write-Host "B64:$($f.Name):END"
+          New-Item -ItemType Directory -Force -Path docs/screenshots | Out-Null
+          Copy-Item (Join-Path $dir '*.png') docs/screenshots -Force
+          git config user.name 'byazen-ci'
+          git config user.email 'ci@byazen.local'
+          git add docs/screenshots
+          git status --short
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) { Write-Host 'nothing to commit'; exit 0 }
+          git commit -m "ci: ByAzen.exe screenshots (run ${{ github.run_id }})"
+          $ref = '${{ github.ref_name }}'
+          for ($i = 0; $i -lt 3; $i++) {
+            git push origin "HEAD:refs/heads/$ref"
+            if ($LASTEXITCODE -eq 0) { break }
+            git pull --rebase origin $ref
           }
+          if ($LASTEXITCODE -ne 0) { throw 'push failed' }
+          Write-Host "pushed screenshots to $ref"
