@@ -164,6 +164,8 @@ jobs:
 
       - name: ThirdParty and libraries.
         shell: cmd
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set PYTHONUNBUFFERED=1
           set CARGO_INCREMENTAL=0
