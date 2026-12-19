@@ -116,6 +116,18 @@ def check_upstreams(tgws_dir: str) -> None:
         print(f"[route-probe] DC1 via shared gateway {shared_ip} "
               f"fronted SNI {front_sni}: FAIL {exc!r}")
 
+    # Resolve the official DC1 hostname normally as well as using the bundled
+    # IP. A local DNS/CDN answer may provide a route that the static address
+    # misses; log the resolver answer so field reports can compare it.
+    try:
+        answers = sorted({item[4][0] for item in socket.getaddrinfo(
+            dc1_domain, 443, type=socket.SOCK_STREAM)})
+        print(f"[route-probe] DC1 DNS {dc1_domain}: {', '.join(answers)}")
+        status = ws_upgrade(dc1_domain, dc1_domain)
+        print(f"[route-probe] DC1 via DNS {dc1_domain}: {status}")
+    except Exception as exc:
+        print(f"[route-probe] DC1 via DNS {dc1_domain}: FAIL {exc!r}")
+
     # Official Telegram Desktop built-in IPv6 endpoint for DC1. On networks
     # that filter the IPv4 DC route, native IPv6 may still be reachable.
     dc1_ipv6 = "2001:0b28:f23d:f001::a"
