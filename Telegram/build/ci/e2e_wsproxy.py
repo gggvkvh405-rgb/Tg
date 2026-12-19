@@ -115,6 +115,14 @@ def check_upstreams(tgws_dir: str) -> None:
     except Exception as exc:
         print(f"[route-probe] DC1 via shared gateway {shared_ip} "
               f"fronted SNI {front_sni}: FAIL {exc!r}")
+    for front_sni in ("kws2.web.telegram.org", "kws4.web.telegram.org"):
+        try:
+            status = ws_upgrade(shared_ip, dc1_domain, sni=front_sni)
+            print(f"[route-probe] DC1 via shared gateway {shared_ip} "
+                  f"SNI {front_sni}, Host {dc1_domain}: {status}")
+        except Exception as exc:
+            print(f"[route-probe] DC1 via shared gateway {shared_ip} "
+                  f"SNI {front_sni}, Host {dc1_domain}: FAIL {exc!r}")
 
     # Resolve the official DC1 hostname normally as well as using the bundled
     # IP. A local DNS/CDN answer may provide a route that the static address
