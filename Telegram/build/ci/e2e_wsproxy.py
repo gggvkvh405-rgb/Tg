@@ -34,11 +34,16 @@ TIMEOUT = 10.0
 MARKER_TIMEOUT = 60.0
 
 
-def ws_upgrade(host: str, server_hostname: str, path: str = "/apiws") -> str:
+def ws_upgrade(host: str, server_hostname: str, path: str = "/apiws",
+               *, sni: str | None = None) -> str:
     """TLS + WebSocket upgrade like RawWebSocket.connect(); returns status line."""
     ctx = ssl.create_default_context()
+    if sni and sni != server_hostname:
+        # Mirrors RawWebSocket's TLS-fronting context: keep CA validation, but
+        # hostname validation is against the front/SNI host, not HTTP Host.
+        ctx.check_hostname = False
     with socket.create_connection((host, 443), timeout=TIMEOUT) as sock:
-        with ctx.wrap_socket(sock, server_hostname=server_hostname) as ssock:
+        with ctx.wrap_socket(sock, server_hostname=sni or server_hostname) as ssock:
             key = base64.b64encode(os.urandom(16)).decode()
             req = (
                 f"GET {path} HTTP/1.1\r\n"
@@ -102,6 +107,14 @@ def check_upstreams(tgws_dir: str) -> None:
     except Exception as exc:
         print(f"[route-probe] DC1 via shared gateway {shared_ip} "
               f"SNI {dc1_domain}: FAIL {exc!r}")
+    try:
+        front_sni = "sprinthost.ru"
+        status = ws_upgrade(shared_ip, dc1_domain, sni=front_sni)
+        print(f"[route-probe] DC1 via shared gateway {shared_ip} "
+              f"fronted SNI {front_sni}: {status}")
+    except Exception as exc:
+        print(f"[route-probe] DC1 via shared gateway {shared_ip} "
+              f"fronted SNI {front_sni}: FAIL {exc!r}")
 
     if len(failures) >= 4:
         # Everything unreachable from this network: upstream is universally
