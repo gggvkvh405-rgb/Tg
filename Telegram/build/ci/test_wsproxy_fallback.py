@@ -10,6 +10,7 @@ from unittest.mock import AsyncMock, patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'SourceFiles' / 'extera'))
 
 from tgws.proxy import bridge
+from tgws.proxy import pool as ws_pool_module
 
 
 class _FakeWs:
@@ -33,6 +34,31 @@ class _FakeWriter:
 
     async def wait_closed(self):
         return None
+
+
+class WsPoolDnsRouteTests(unittest.IsolatedAsyncioTestCase):
+    async def test_dns_route_wins_and_cancels_blocked_configured_ip(self):
+        pool = ws_pool_module._WsPool()
+        dns_ws = _FakeWs()
+        ip_cancelled = asyncio.Event()
+
+        async def fake_connect(host, domain, **_kwargs):
+            if host == '149.154.175.50':
+                try:
+                    await asyncio.sleep(30)
+                finally:
+                    ip_cancelled.set()
+            self.assertEqual(host, 'kws1.web.telegram.org')
+            self.assertEqual(domain, 'kws1.web.telegram.org')
+            return dns_ws
+
+        with patch.object(ws_pool_module.RawWebSocket, 'connect', new=fake_connect):
+            result = await pool._connect_one(
+                1, '149.154.175.50', ['kws1.web.telegram.org'])
+
+        self.assertIs(result, dns_ws)
+        self.assertTrue(ip_cancelled.is_set(), 'blocked static-IP attempt should be cancelled')
+        self.assertFalse(dns_ws.closed, 'winning pool connection must stay open')
 
 
 class FallbackRaceTests(unittest.IsolatedAsyncioTestCase):

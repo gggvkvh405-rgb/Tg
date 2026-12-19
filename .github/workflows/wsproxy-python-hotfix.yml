@@ -41,9 +41,12 @@ jobs:
           $pythonDir = Join-Path $package 'python'
           $pyExe = Join-Path $pythonDir 'python.exe'
           $bridge = Join-Path $pythonDir 'tgws\proxy\bridge.py'
+          $poolModule = Join-Path $pythonDir 'tgws\proxy\pool.py'
           if (!(Test-Path $pyExe)) { throw "bundled Python missing: $pyExe" }
           if (!(Test-Path $bridge)) { throw "bundled ws-proxy module missing: $bridge" }
+          if (!(Test-Path $poolModule)) { throw "bundled ws-proxy module missing: $poolModule" }
           Copy-Item 'Telegram\SourceFiles\extera\tgws\proxy\bridge.py' $bridge -Force
+          Copy-Item 'Telegram\SourceFiles\extera\tgws\proxy\pool.py' $poolModule -Force
 
           $env:EXD_TGWS_LIB = Join-Path $pythonDir 'Lib\site-packages'
           $env:PATH = (Join-Path $pythonDir 'DLLs') + ';' + $pythonDir + ';' + $env:PATH
@@ -74,7 +77,11 @@ jobs:
             $e2e = Join-Path $env:GITHUB_WORKSPACE 'Telegram\build\ci\e2e_wsproxy.py'
             & $pyExe $e2e --port 18443 --secret 0123456789abcdef0123456789abcdef --log $proxyLog --tgws (Join-Path $pythonDir 'tgws')
             if ($LASTEXITCODE -ne 0) { Get-Content $proxyLog -Tail 60 -ErrorAction SilentlyContinue; throw 'ws-proxy upstream E2E test failed' }
-            Write-Host 'WS-PROXY E2E TEST OK (handshake + upstream)'
+            Write-Host 'WS-PROXY E2E TEST OK (DC2 handshake + upstream)'
+
+            & $pyExe $e2e --port 18443 --secret 0123456789abcdef0123456789abcdef --log $proxyLog --tgws (Join-Path $pythonDir 'tgws') --dc 1 --expect-ws-pool --skip-upstream
+            if ($LASTEXITCODE -ne 0) { Get-Content $proxyLog -Tail 60 -ErrorAction SilentlyContinue; throw 'DC1 DNS WS-pool E2E test failed' }
+            Write-Host 'WS-PROXY DC1 DNS E2E TEST OK'
           }
           finally {
             Stop-Process -Id $proxyProc.Id -Force -ErrorAction SilentlyContinue

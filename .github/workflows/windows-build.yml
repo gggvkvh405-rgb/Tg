@@ -354,7 +354,13 @@ jobs:
           $e2eCode = $LASTEXITCODE
           Stop-Process -Id $proxyProc.Id -Force -ErrorAction SilentlyContinue
           if ($e2eCode -ne 0) { Write-Host "WS-PROXY E2E TEST FAILED (exit $e2eCode)"; exit 1 }
-          Write-Host 'WS-PROXY E2E TEST OK (handshake + upstream)'
+          Write-Host 'WS-PROXY E2E TEST OK (DC2 handshake + upstream)'
+
+          # Verify the DNS-based fallback for DC1 when its static IP route is filtered.
+          & $pyExe $e2e --port 18443 --secret 0123456789abcdef0123456789abcdef --log $proxyLog --tgws (Join-Path $pyDir 'tgws') --dc 1 --expect-ws-pool --skip-upstream
+          $dc1E2eCode = $LASTEXITCODE
+          if ($dc1E2eCode -ne 0) { Write-Host "WS-PROXY DC1 DNS E2E TEST FAILED (exit $dc1E2eCode)"; Get-Content $proxyLog -Tail 60 -ErrorAction SilentlyContinue; exit 1 }
+          Write-Host 'WS-PROXY DC1 DNS E2E TEST OK'
 
           $zip = Join-Path $env:TBUILD 'ByAzen-windows-x64.zip'
           Remove-Item $zip -Force -ErrorAction SilentlyContinue

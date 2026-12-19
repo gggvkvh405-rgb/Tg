@@ -196,6 +196,9 @@ def main() -> int:
     parser.add_argument("--secret", required=True, help="32 hex chars")
     parser.add_argument("--log", required=True, help="proxy stderr log file")
     parser.add_argument("--tgws", required=True, help="path to bundled tgws dir")
+    parser.add_argument("--dc", type=int, default=2, help="MTProto DC id (default: 2)")
+    parser.add_argument("--expect-ws-pool", action="store_true",
+                        help="pass only when this DC gets a WS-pool hit")
     parser.add_argument("--skip-upstream", action="store_true")
     args = parser.parse_args()
 
@@ -203,7 +206,7 @@ def main() -> int:
         check_upstreams(args.tgws)
 
     secret16 = bytes.fromhex(args.secret)
-    wire = build_start_prefix(secret16, dc_id=2)
+    wire = build_start_prefix(secret16, dc_id=args.dc)
 
     with socket.create_connection(("127.0.0.1", args.port), timeout=10) as sock:
         sock.settimeout(10)
@@ -221,12 +224,15 @@ def main() -> int:
             if "bad handshake" in log_text:
                 print("[handshake] REJECTED: proxy logged 'bad handshake'")
                 return fail(log_text)
-            if "WS pool hit" in log_text or "fallback closed" in log_text:
-                print("[handshake] ACCEPTED and upstream established")
+            pool_marker = f"DC{args.dc} -> WS pool hit"
+            fallback_marker = f"DC{args.dc} fallback closed"
+            if pool_marker in log_text or (
+                    not args.expect_ws_pool and fallback_marker in log_text):
+                print(f"[handshake] DC{args.dc} ACCEPTED and upstream established")
                 print_marker_lines(log_text)
                 return 0
-            if "no fallback available" in log_text:
-                print("[handshake] handshake ok but NO upstream route available")
+            if f"DC{args.dc} no fallback available" in log_text:
+                print(f"[handshake] DC{args.dc} handshake ok but NO upstream route available")
                 return fail(log_text)
             if not closed:
                 sock.setblocking(False)
