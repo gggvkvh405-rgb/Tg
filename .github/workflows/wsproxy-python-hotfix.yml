@@ -5,6 +5,10 @@ name: WS-proxy Python hotfix package
 # The regular Windows source build remains authoritative and runs in parallel.
 on:
   workflow_dispatch:
+  push:
+    branches: ['**']
+    paths:
+      - '.github/workflows/wsproxy-python-hotfix.yml'
 
 permissions:
   contents: read
