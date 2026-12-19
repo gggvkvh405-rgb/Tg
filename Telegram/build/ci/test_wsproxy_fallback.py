@@ -93,12 +93,17 @@ class WsPoolDnsRouteTests(unittest.IsolatedAsyncioTestCase):
             await asyncio.sleep(0.01)
             raise TimeoutError('blocked')
 
-        with patch.object(ws_pool_module.RawWebSocket, 'connect', new=fail_connect):
-            result = await pool._connect_one(
-                1, '198.51.100.7', ['kws1.web.telegram.org'])
+        with self.assertLogs(ws_pool_module.log, level='INFO') as log_capture:
+            with patch.object(ws_pool_module.RawWebSocket, 'connect', new=fail_connect):
+                result = await pool._connect_one(
+                    1, '198.51.100.7', ['kws1.web.telegram.org'])
 
         self.assertIsNone(result)
         self.assertNotIn('149.154.174.100', started)
+        route_log = '\n'.join(log_capture.output)
+        self.assertIn('WS pool route failures DC1', route_log)
+        self.assertIn('configured 198.51.100.7', route_log)
+        self.assertIn('DNS kws1.web.telegram.org', route_log)
 
 
 class FallbackRaceTests(unittest.IsolatedAsyncioTestCase):

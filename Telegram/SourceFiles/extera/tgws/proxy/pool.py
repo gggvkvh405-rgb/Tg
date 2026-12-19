@@ -29,6 +29,8 @@ class _WsPool:
         self._rotating: Dict[Tuple[int, bool, bool], asyncio.Task] = {}
         self._refill_failures: Dict[Tuple[int, bool, bool], int] = {}
         self._refill_after: Dict[Tuple[int, bool, bool], float] = {}
+        self._last_route_failure_log: Dict[
+            Tuple[int, str, Tuple[str, ...]], Tuple[str, float]] = {}
         self.try_fronting_first = False
 
     async def get(self, dc: int, is_media: bool, *, is_test_dc: bool = False
@@ -172,8 +174,26 @@ class _WsPool:
             if self._rotating.get(key) is asyncio.current_task():
                 self._rotating.pop(key, None)
 
+    def _log_route_failures(self, dc, path, domains, failures):
+        key = (dc, path, tuple(domains))
+        normalized = sorted(failures)
+        signature = '\n'.join(normalized)
+        now = time.monotonic()
+        previous = self._last_route_failure_log.get(key)
+        if previous and previous[0] == signature and now - previous[1] < 60:
+            return
+        self._last_route_failure_log[key] = (signature, now)
+
+        details = normalized[:8]
+        if len(normalized) > len(details):
+            details.append(f"... {len(normalized) - len(details)} more failures")
+        log.info("WS pool route failures DC%d%s: %s",
+                 dc, path, '; '.join(details))
+
     async def _connect_one(self, dc: int, target_ip, domains,
                            path=WS_PATH) -> Optional[RawWebSocket]:
+        failures = []
+
         async def connect_configured_ip():
             modes = (True, False) if self.try_fronting_first else (False, True)
             for domain in domains:
@@ -187,6 +207,8 @@ class _WsPool:
                         raise
                     except Exception as exc:
                         stats.ws_errors += 1
+                        failures.append(
+                            f"configured {target_ip} SNI={domain} fronting={fronted}: {exc!r}")
                         log.debug("WS pool connect %s%s via %s (fronting=%s): %r",
                                   domain, path, target_ip, fronted, exc)
                         continue
@@ -205,6 +227,7 @@ class _WsPool:
                     raise
                 except Exception as exc:
                     stats.ws_errors += 1
+                    failures.append(f"DNS {domain}: {exc!r}")
                     log.debug("WS pool DNS connect %s%s failed: %r",
                               domain, path, exc)
                     continue
@@ -223,6 +246,8 @@ class _WsPool:
                         raise
                     except Exception as exc:
                         stats.ws_errors += 1
+                        failures.append(
+                            f"alternate {alternate_ip} SNI={domain}: {exc!r}")
                         log.debug("WS pool alternate-IP connect %s%s via %s failed: %r",
                                   domain, path, alternate_ip, exc)
                         continue
@@ -246,11 +271,14 @@ class _WsPool:
                     except asyncio.CancelledError:
                         raise
                     except Exception as exc:
+                        failures.append(f"route task: {exc!r}")
                         log.debug("WS pool connect DC%d failed: %r", dc, exc)
                         result = None
                     if result is None:
                         continue
                     winner = task
+                    self._last_route_failure_log.pop(
+                        (dc, path, tuple(domains)), None)
                     ws, domain, fronted, route = result
                     if route == 'dns':
                         log.info("WS pool DNS route connected DC%d via %s%s",
@@ -262,6 +290,8 @@ class _WsPool:
                         log.debug("WS pool connected %s%s via %s (fronting=%s)",
                                   domain, path, target_ip, fronted)
                     return ws
+            if failures:
+                self._log_route_failures(dc, path, domains, failures)
             return None
         finally:
             for task in attempts:
@@ -308,6 +338,7 @@ class _WsPool:
         self._rotating.clear()
         self._refill_failures.clear()
         self._refill_after.clear()
+        self._last_route_failure_log.clear()
         self.try_fronting_first = False
 
     async def close(self):
