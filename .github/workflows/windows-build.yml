@@ -341,6 +341,13 @@ jobs:
           if (!$proxyUp) { Write-Host 'WS-PROXY SMOKE TEST FAILED: port 18443 never opened'; Get-Content $proxyLog -Tail 40 -ErrorAction SilentlyContinue; exit 1 }
           Write-Host 'WS-PROXY SMOKE TEST OK (imports + bind on 18443)'
 
+          # --- Deterministic tests for fast fallback route selection ---
+          $fallbackTest = Join-Path $env:TBUILD "$env:REPO_NAME\Telegram\build\ci\test_wsproxy_fallback.py"
+          & $pyExe $fallbackTest
+          $fallbackTestCode = $LASTEXITCODE
+          if ($fallbackTestCode -ne 0) { Write-Host "WS-PROXY FALLBACK TEST FAILED (exit $fallbackTestCode)"; exit 1 }
+          Write-Host 'WS-PROXY FALLBACK TEST OK'
+
           # --- E2E: tdesktop-mirrored handshake + upstream route through the proxy ---
           $e2e = Join-Path $env:TBUILD "$env:REPO_NAME\Telegram\build\ci\e2e_wsproxy.py"
           & $pyExe $e2e --port 18443 --secret 0123456789abcdef0123456789abcdef --log $proxyLog --tgws (Join-Path $pyDir 'tgws')
