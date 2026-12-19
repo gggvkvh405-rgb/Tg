@@ -116,6 +116,15 @@ def check_upstreams(tgws_dir: str) -> None:
         print(f"[route-probe] DC1 via shared gateway {shared_ip} "
               f"fronted SNI {front_sni}: FAIL {exc!r}")
 
+    # Official Telegram Desktop built-in IPv6 endpoint for DC1. On networks
+    # that filter the IPv4 DC route, native IPv6 may still be reachable.
+    dc1_ipv6 = "2001:0b28:f23d:f001::a"
+    try:
+        status = ws_upgrade(dc1_ipv6, dc1_domain)
+        print(f"[route-probe] DC1 IPv6 {dc1_ipv6} SNI {dc1_domain}: {status}")
+    except Exception as exc:
+        print(f"[route-probe] DC1 IPv6 {dc1_ipv6} SNI {dc1_domain}: FAIL {exc!r}")
+
     if len(failures) >= 4:
         # Everything unreachable from this network: upstream is universally
         # broken, not just one route — that is a hard failure.
