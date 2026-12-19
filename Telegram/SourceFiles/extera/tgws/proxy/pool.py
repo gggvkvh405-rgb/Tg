@@ -1,6 +1,7 @@
 import asyncio
 import logging
 import random
+import socket
 import time
 
 from collections import deque
@@ -10,7 +11,9 @@ from typing import Dict, List, Optional, Tuple
 from .raw_websocket import RawWebSocket, WsHandshakeError
 from .stats import stats
 from .config import proxy_config
-from .utils import ws_domains, DC_DEFAULT_IPS, WS_PATH, WS_PATH_TEST
+from .utils import (
+    ws_domains, DC_DEFAULT_IPS, DC_WS_ALTERNATE_IPS, WS_PATH, WS_PATH_TEST,
+)
 
 log = logging.getLogger('tg-mtproto-proxy')
 
@@ -27,6 +30,8 @@ class _WsPool:
         self._rotating: Dict[Tuple[int, bool, bool], asyncio.Task] = {}
         self._refill_failures: Dict[Tuple[int, bool, bool], int] = {}
         self._refill_after: Dict[Tuple[int, bool, bool], float] = {}
+        self._last_route_failure_log: Dict[
+            Tuple[int, str, Tuple[str, ...]], Tuple[str, float]] = {}
         self.try_fronting_first = False
 
     async def get(self, dc: int, is_media: bool, *, is_test_dc: bool = False
@@ -84,7 +89,7 @@ class _WsPool:
                 return
             connected = 0
             tasks = [asyncio.create_task(
-                self._connect_one(target_ip, domains,
+                self._connect_one(dc, target_ip, domains,
                                   WS_PATH_TEST if is_test_dc else WS_PATH))
                 for _ in range(needed)]
             for t in asyncio.as_completed(tasks):
@@ -170,26 +175,158 @@ class _WsPool:
             if self._rotating.get(key) is asyncio.current_task():
                 self._rotating.pop(key, None)
 
-    async def _connect_one(self, target_ip, domains, path=WS_PATH) -> Optional[RawWebSocket]:
-        for domain in domains:
+    def _log_route_failures(self, dc, path, domains, failures):
+        key = (dc, path, tuple(domains))
+        normalized = sorted(failures)
+        signature = '\n'.join(normalized)
+        now = time.monotonic()
+        previous = self._last_route_failure_log.get(key)
+        if previous and previous[0] == signature and now - previous[1] < 60:
+            return
+        self._last_route_failure_log[key] = (signature, now)
+
+        details = normalized[:8]
+        if len(normalized) > len(details):
+            details.append(f"... {len(normalized) - len(details)} more failures")
+        log.info("WS pool route failures DC%d%s: %s",
+                 dc, path, '; '.join(details))
+
+    async def _resolve_dns_candidates(self, domain):
+        try:
+            infos = await asyncio.wait_for(
+                asyncio.get_running_loop().getaddrinfo(
+                    domain, 443, type=socket.SOCK_STREAM),
+                timeout=3.0)
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            return [], exc
+        return sorted({item[4][0] for item in infos}), None
+
+    async def _connect_one(self, dc: int, target_ip, domains,
+                           path=WS_PATH) -> Optional[RawWebSocket]:
+        failures = []
+
+        async def connect_configured_ip():
             modes = (True, False) if self.try_fronting_first else (False, True)
-            for fronted in modes:
+            for domain in domains:
+                for fronted in modes:
+                    try:
+                        ws = await RawWebSocket.connect(
+                            target_ip, domain,
+                            timeout=7 if fronted else 8, path=path,
+                            sni="sprinthost.ru" if fronted else None)
+                    except asyncio.CancelledError:
+                        raise
+                    except Exception as exc:
+                        stats.ws_errors += 1
+                        failures.append(
+                            f"configured {target_ip} SNI={domain} fronting={fronted}: {exc!r}")
+                        log.debug("WS pool connect %s%s via %s (fronting=%s): %r",
+                                  domain, path, target_ip, fronted, exc)
+                        continue
+                    self.try_fronting_first = fronted
+                    if fronted:
+                        stats.connections_fronting += 1
+                    return ws, domain, fronted, 'configured'
+            return None
+
+        async def connect_dns_name():
+            for domain in domains:
                 try:
                     ws = await RawWebSocket.connect(
-                        target_ip, domain, timeout=7 if fronted else 8, path=path,
-                        sni="sprinthost.ru" if fronted else None)
+                        domain, domain, timeout=8, path=path)
+                except asyncio.CancelledError:
+                    raise
                 except Exception as exc:
                     stats.ws_errors += 1
-                    log.debug("WS pool connect %s%s via %s (fronting=%s): %r",
-                              domain, path, target_ip, fronted, exc)
+                    candidates, resolve_error = await self._resolve_dns_candidates(domain)
+                    detail = (f"DNS {domain} candidates="
+                              f"{','.join(candidates) if candidates else 'none'}")
+                    if resolve_error is not None:
+                        detail += f" resolver-error={resolve_error!r}"
+                    failures.append(f"{detail}: {exc!r}")
+                    log.debug("WS pool DNS connect %s%s failed: %r",
+                              domain, path, exc)
                     continue
-                self.try_fronting_first = fronted
-                if fronted:
-                    stats.connections_fronting += 1
-                log.debug("WS pool connected %s%s via %s (fronting=%s)",
-                          domain, path, target_ip, fronted)
-                return ws
-        return None
+                get_extra_info = getattr(
+                    getattr(ws, 'writer', None), 'get_extra_info', None)
+                peer = get_extra_info('peername') if get_extra_info else None
+                connected_ip = peer[0] if isinstance(peer, tuple) and peer else 'unknown'
+                return ws, domain, False, f'dns:{connected_ip}'
+            return None
+
+        async def connect_alternate_ips():
+            if path != WS_PATH or target_ip != DC_DEFAULT_IPS.get(dc):
+                return None
+            for alternate_ip in DC_WS_ALTERNATE_IPS.get(dc, ()):
+                for domain in domains:
+                    try:
+                        ws = await RawWebSocket.connect(
+                            alternate_ip, domain, timeout=8, path=path)
+                    except asyncio.CancelledError:
+                        raise
+                    except Exception as exc:
+                        stats.ws_errors += 1
+                        failures.append(
+                            f"alternate {alternate_ip} SNI={domain}: {exc!r}")
+                        log.debug("WS pool alternate-IP connect %s%s via %s failed: %r",
+                                  domain, path, alternate_ip, exc)
+                        continue
+                    return ws, domain, False, f'alternate:{alternate_ip}'
+            return None
+
+        attempts = (
+            asyncio.create_task(connect_configured_ip()),
+            asyncio.create_task(connect_dns_name()),
+            asyncio.create_task(connect_alternate_ips()),
+        )
+        winner = None
+        try:
+            pending = set(attempts)
+            while pending:
+                done, pending = await asyncio.wait(
+                    pending, return_when=asyncio.FIRST_COMPLETED)
+                for task in done:
+                    try:
+                        result = task.result()
+                    except asyncio.CancelledError:
+                        raise
+                    except Exception as exc:
+                        failures.append(f"route task: {exc!r}")
+                        log.debug("WS pool connect DC%d failed: %r", dc, exc)
+                        result = None
+                    if result is None:
+                        continue
+                    winner = task
+                    self._last_route_failure_log.pop(
+                        (dc, path, tuple(domains)), None)
+                    ws, domain, fronted, route = result
+                    if route.startswith('dns:'):
+                        log.info("WS pool DNS route connected DC%d via %s%s at %s",
+                                 dc, domain, path, route.split(':', 1)[1])
+                    elif route.startswith('alternate:'):
+                        log.info("WS pool alternate-IP route connected DC%d via %s%s at %s",
+                                 dc, domain, path, route.split(':', 1)[1])
+                    else:
+                        log.debug("WS pool connected %s%s via %s (fronting=%s)",
+                                  domain, path, target_ip, fronted)
+                    return ws
+            return None
+        finally:
+            for task in attempts:
+                if not task.done():
+                    task.cancel()
+            results = await asyncio.gather(*attempts, return_exceptions=True)
+            if failures:
+                self._log_route_failures(dc, path, domains, failures)
+            for task, result in zip(attempts, results):
+                if task is winner or isinstance(result, BaseException) or result is None:
+                    continue
+                try:
+                    await self._quiet_close(result[0])
+                except Exception:
+                    pass
 
     async def _quiet_close(self, ws):
         try:
@@ -223,6 +360,7 @@ class _WsPool:
         self._rotating.clear()
         self._refill_failures.clear()
         self._refill_after.clear()
+        self._last_route_failure_log.clear()
         self.try_fronting_first = False
 
     async def close(self):

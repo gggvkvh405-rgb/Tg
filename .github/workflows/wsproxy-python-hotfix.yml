@@ -1,0 +1,105 @@
+name: WS-proxy Python hotfix package
+
+# Fast path for Python-only proxy changes: patch the already source-built
+# Windows package, then run the same import, fallback, and upstream E2E checks.
+# The regular Windows source build remains authoritative and runs in parallel.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['**']
+    paths:
+      - '.github/workflows/wsproxy-python-hotfix.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  hotfix:
+    name: Patch and verify bundled ws-proxy
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
+
+      - name: Download current source-built release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          New-Item -ItemType Directory -Force -Path input | Out-Null
+          gh release download byazen-latest -R $env:GITHUB_REPOSITORY -p 'ByAzen-windows-x64.zip' -D input
+          if ($LASTEXITCODE -ne 0) { throw 'could not download current ByAzen release asset' }
+          if (!(Test-Path 'input\ByAzen-windows-x64.zip')) { throw 'release zip not found after download' }
+
+      - name: Patch Python module and verify package
+        shell: pwsh
+        run: |
+          $package = Join-Path $env:RUNNER_TEMP 'byazen-hotfix'
+          Remove-Item $package -Recurse -Force -ErrorAction SilentlyContinue
+          Expand-Archive -Path 'input\ByAzen-windows-x64.zip' -DestinationPath $package -Force
+
+          $pythonDir = Join-Path $package 'python'
+          $pyExe = Join-Path $pythonDir 'python.exe'
+          $bridge = Join-Path $pythonDir 'tgws\proxy\bridge.py'
+          $poolModule = Join-Path $pythonDir 'tgws\proxy\pool.py'
+          $utilsModule = Join-Path $pythonDir 'tgws\proxy\utils.py'
+          if (!(Test-Path $pyExe)) { throw "bundled Python missing: $pyExe" }
+          if (!(Test-Path $bridge)) { throw "bundled ws-proxy module missing: $bridge" }
+          if (!(Test-Path $poolModule)) { throw "bundled ws-proxy module missing: $poolModule" }
+          if (!(Test-Path $utilsModule)) { throw "bundled ws-proxy module missing: $utilsModule" }
+          Copy-Item 'Telegram\SourceFiles\extera\tgws\proxy\bridge.py' $bridge -Force
+          Copy-Item 'Telegram\SourceFiles\extera\tgws\proxy\pool.py' $poolModule -Force
+          Copy-Item 'Telegram\SourceFiles\extera\tgws\proxy\utils.py' $utilsModule -Force
+
+          $env:EXD_TGWS_LIB = Join-Path $pythonDir 'Lib\site-packages'
+          $env:PATH = (Join-Path $pythonDir 'DLLs') + ';' + $pythonDir + ';' + $env:PATH
+          $imp = & $pyExe -I -c "import socket, ssl, httpx, certifi, h2, hpack, hyperframe, cryptography; print('imports-ok')" 2>&1
+          $impCode = $LASTEXITCODE
+          Write-Host "$imp"
+          if ($impCode -ne 0 -or "$imp" -notmatch 'imports-ok') { throw 'bundled Python import check failed' }
+
+          $fallbackTest = Join-Path $env:GITHUB_WORKSPACE 'Telegram\build\ci\test_wsproxy_fallback.py'
+          & $pyExe $fallbackTest
+          if ($LASTEXITCODE -ne 0) { throw 'ws-proxy fallback tests failed' }
+
+          $proxyScript = Join-Path $pythonDir 'tgws\exd_tgws.py'
+          $proxyLog = Join-Path $env:RUNNER_TEMP 'tgws-hotfix.log'
+          $proxyOut = Join-Path $env:RUNNER_TEMP 'tgws-hotfix-out.log'
+          Remove-Item $proxyLog, $proxyOut -Force -ErrorAction SilentlyContinue
+          $proxyProc = Start-Process -FilePath $pyExe -ArgumentList @('-I', $proxyScript, "$PID", '--port', '18443', '--secret', '0123456789abcdef0123456789abcdef') -PassThru -WindowStyle Hidden -RedirectStandardError $proxyLog -RedirectStandardOutput $proxyOut
+          try {
+            $proxyUp = $false
+            for ($i = 0; $i -lt 24; $i++) {
+              Start-Sleep -Milliseconds 500
+              if ($proxyProc.HasExited) { break }
+              try { $tc = New-Object Net.Sockets.TcpClient; $tc.Connect('127.0.0.1', 18443); $tc.Close(); $proxyUp = $true; break } catch {}
+            }
+            if (!$proxyUp) { Get-Content $proxyLog -Tail 40 -ErrorAction SilentlyContinue; throw 'bundled ws-proxy did not bind to port 18443' }
+            Write-Host 'WS-PROXY SMOKE TEST OK'
+
+            $e2e = Join-Path $env:GITHUB_WORKSPACE 'Telegram\build\ci\e2e_wsproxy.py'
+            & $pyExe $e2e --port 18443 --secret 0123456789abcdef0123456789abcdef --log $proxyLog --tgws (Join-Path $pythonDir 'tgws')
+            if ($LASTEXITCODE -ne 0) { Get-Content $proxyLog -Tail 60 -ErrorAction SilentlyContinue; throw 'ws-proxy upstream E2E test failed' }
+            Write-Host 'WS-PROXY E2E TEST OK (DC2 handshake + upstream)'
+
+            & $pyExe $e2e --port 18443 --secret 0123456789abcdef0123456789abcdef --log $proxyLog --tgws (Join-Path $pythonDir 'tgws') --dc 1 --expect-ws-pool --skip-upstream
+            if ($LASTEXITCODE -ne 0) { Get-Content $proxyLog -Tail 60 -ErrorAction SilentlyContinue; throw 'DC1 DNS WS-pool E2E test failed' }
+            Write-Host 'WS-PROXY DC1 DNS E2E TEST OK'
+          }
+          finally {
+            Stop-Process -Id $proxyProc.Id -Force -ErrorAction SilentlyContinue
+          }
+
+          $zip = Join-Path $env:RUNNER_TEMP 'ByAzen-windows-x64.zip'
+          Remove-Item $zip -Force -ErrorAction SilentlyContinue
+          Compress-Archive -Path (Join-Path $package '*') -DestinationPath $zip -Force
+          Get-Item $zip | Format-List Name, Length
+          Get-FileHash -Algorithm SHA256 $zip | Format-List Hash
+
+      - name: Upload hotfix artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ByAzen-windows-x64
+          path: ${{ runner.temp }}\ByAzen-windows-x64.zip
+          retention-days: 14
+          if-no-files-found: error
