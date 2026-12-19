@@ -1,6 +1,7 @@
 import asyncio
 import logging
 import random
+import socket
 import time
 
 from collections import deque
@@ -190,6 +191,18 @@ class _WsPool:
         log.info("WS pool route failures DC%d%s: %s",
                  dc, path, '; '.join(details))
 
+    async def _resolve_dns_candidates(self, domain):
+        try:
+            infos = await asyncio.wait_for(
+                asyncio.get_running_loop().getaddrinfo(
+                    domain, 443, type=socket.SOCK_STREAM),
+                timeout=3.0)
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            return [], exc
+        return sorted({item[4][0] for item in infos}), None
+
     async def _connect_one(self, dc: int, target_ip, domains,
                            path=WS_PATH) -> Optional[RawWebSocket]:
         failures = []
@@ -227,11 +240,20 @@ class _WsPool:
                     raise
                 except Exception as exc:
                     stats.ws_errors += 1
-                    failures.append(f"DNS {domain}: {exc!r}")
+                    candidates, resolve_error = await self._resolve_dns_candidates(domain)
+                    detail = (f"DNS {domain} candidates="
+                              f"{','.join(candidates) if candidates else 'none'}")
+                    if resolve_error is not None:
+                        detail += f" resolver-error={resolve_error!r}"
+                    failures.append(f"{detail}: {exc!r}")
                     log.debug("WS pool DNS connect %s%s failed: %r",
                               domain, path, exc)
                     continue
-                return ws, domain, False, 'dns'
+                get_extra_info = getattr(
+                    getattr(ws, 'writer', None), 'get_extra_info', None)
+                peer = get_extra_info('peername') if get_extra_info else None
+                connected_ip = peer[0] if isinstance(peer, tuple) and peer else 'unknown'
+                return ws, domain, False, f'dns:{connected_ip}'
             return None
 
         async def connect_alternate_ips():
@@ -280,9 +302,9 @@ class _WsPool:
                     self._last_route_failure_log.pop(
                         (dc, path, tuple(domains)), None)
                     ws, domain, fronted, route = result
-                    if route == 'dns':
-                        log.info("WS pool DNS route connected DC%d via %s%s",
-                                 dc, domain, path)
+                    if route.startswith('dns:'):
+                        log.info("WS pool DNS route connected DC%d via %s%s at %s",
+                                 dc, domain, path, route.split(':', 1)[1])
                     elif route.startswith('alternate:'):
                         log.info("WS pool alternate-IP route connected DC%d via %s%s at %s",
                                  dc, domain, path, route.split(':', 1)[1])
@@ -290,14 +312,14 @@ class _WsPool:
                         log.debug("WS pool connected %s%s via %s (fronting=%s)",
                                   domain, path, target_ip, fronted)
                     return ws
-            if failures:
-                self._log_route_failures(dc, path, domains, failures)
             return None
         finally:
             for task in attempts:
                 if not task.done():
                     task.cancel()
             results = await asyncio.gather(*attempts, return_exceptions=True)
+            if failures:
+                self._log_route_failures(dc, path, domains, failures)
             for task, result in zip(attempts, results):
                 if task is winner or isinstance(result, BaseException) or result is None:
                     continue
