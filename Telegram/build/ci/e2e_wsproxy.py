@@ -100,6 +100,16 @@ def check_upstreams(tgws_dir: str) -> None:
     # enabling shared-gateway fallback in the runtime pool. Informational only:
     # CI network policy can vary by region.
     shared_ip, dc1_domain = "149.154.167.220", "kws1.web.telegram.org"
+    # This is the DC1 address returned by the CI resolver for the official
+    # hostname; test it directly in case a local resolver pins another IP.
+    dc1_alt_ip = "149.154.174.100"
+    try:
+        status = ws_upgrade(dc1_alt_ip, dc1_domain)
+        print(f"[route-probe] DC1 alternate IP {dc1_alt_ip} "
+              f"SNI {dc1_domain}: {status}")
+    except Exception as exc:
+        print(f"[route-probe] DC1 alternate IP {dc1_alt_ip} "
+              f"SNI {dc1_domain}: FAIL {exc!r}")
     try:
         status = ws_upgrade(shared_ip, dc1_domain)
         print(f"[route-probe] DC1 via shared gateway {shared_ip} "
