@@ -90,6 +90,19 @@ def check_upstreams(tgws_dir: str) -> None:
             print(f"[upstream] cf      {domain}: FAIL {exc!r}")
             failures.append(f"cf WS {domain} {exc!r}")
 
+    # Some deployments can reach this shared Telegram gateway even when a
+    # DC-specific address is filtered. Probe it with DC1's own SNI/Host before
+    # enabling shared-gateway fallback in the runtime pool. Informational only:
+    # CI network policy can vary by region.
+    shared_ip, dc1_domain = "149.154.167.220", "kws1.web.telegram.org"
+    try:
+        status = ws_upgrade(shared_ip, dc1_domain)
+        print(f"[route-probe] DC1 via shared gateway {shared_ip} "
+              f"SNI {dc1_domain}: {status}")
+    except Exception as exc:
+        print(f"[route-probe] DC1 via shared gateway {shared_ip} "
+              f"SNI {dc1_domain}: FAIL {exc!r}")
+
     if len(failures) >= 4:
         # Everything unreachable from this network: upstream is universally
         # broken, not just one route — that is a hard failure.
