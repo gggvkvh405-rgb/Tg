@@ -42,11 +42,14 @@ jobs:
           $pyExe = Join-Path $pythonDir 'python.exe'
           $bridge = Join-Path $pythonDir 'tgws\proxy\bridge.py'
           $poolModule = Join-Path $pythonDir 'tgws\proxy\pool.py'
+          $utilsModule = Join-Path $pythonDir 'tgws\proxy\utils.py'
           if (!(Test-Path $pyExe)) { throw "bundled Python missing: $pyExe" }
           if (!(Test-Path $bridge)) { throw "bundled ws-proxy module missing: $bridge" }
           if (!(Test-Path $poolModule)) { throw "bundled ws-proxy module missing: $poolModule" }
+          if (!(Test-Path $utilsModule)) { throw "bundled ws-proxy module missing: $utilsModule" }
           Copy-Item 'Telegram\SourceFiles\extera\tgws\proxy\bridge.py' $bridge -Force
           Copy-Item 'Telegram\SourceFiles\extera\tgws\proxy\pool.py' $poolModule -Force
+          Copy-Item 'Telegram\SourceFiles\extera\tgws\proxy\utils.py' $utilsModule -Force
 
           $env:EXD_TGWS_LIB = Join-Path $pythonDir 'Lib\site-packages'
           $env:PATH = (Join-Path $pythonDir 'DLLs') + ';' + $pythonDir + ';' + $env:PATH

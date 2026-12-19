@@ -10,7 +10,9 @@ from typing import Dict, List, Optional, Tuple
 from .raw_websocket import RawWebSocket, WsHandshakeError
 from .stats import stats
 from .config import proxy_config
-from .utils import ws_domains, DC_DEFAULT_IPS, WS_PATH, WS_PATH_TEST
+from .utils import (
+    ws_domains, DC_DEFAULT_IPS, DC_WS_ALTERNATE_IPS, WS_PATH, WS_PATH_TEST,
+)
 
 log = logging.getLogger('tg-mtproto-proxy')
 
@@ -191,7 +193,7 @@ class _WsPool:
                     self.try_fronting_first = fronted
                     if fronted:
                         stats.connections_fronting += 1
-                    return ws, domain, fronted, False
+                    return ws, domain, fronted, 'configured'
             return None
 
         async def connect_dns_name():
@@ -206,12 +208,31 @@ class _WsPool:
                     log.debug("WS pool DNS connect %s%s failed: %r",
                               domain, path, exc)
                     continue
-                return ws, domain, False, True
+                return ws, domain, False, 'dns'
+            return None
+
+        async def connect_alternate_ips():
+            if path != WS_PATH or target_ip != DC_DEFAULT_IPS.get(dc):
+                return None
+            for alternate_ip in DC_WS_ALTERNATE_IPS.get(dc, ()):
+                for domain in domains:
+                    try:
+                        ws = await RawWebSocket.connect(
+                            alternate_ip, domain, timeout=8, path=path)
+                    except asyncio.CancelledError:
+                        raise
+                    except Exception as exc:
+                        stats.ws_errors += 1
+                        log.debug("WS pool alternate-IP connect %s%s via %s failed: %r",
+                                  domain, path, alternate_ip, exc)
+                        continue
+                    return ws, domain, False, f'alternate:{alternate_ip}'
             return None
 
         attempts = (
             asyncio.create_task(connect_configured_ip()),
             asyncio.create_task(connect_dns_name()),
+            asyncio.create_task(connect_alternate_ips()),
         )
         winner = None
         try:
@@ -230,10 +251,13 @@ class _WsPool:
                     if result is None:
                         continue
                     winner = task
-                    ws, domain, fronted, via_dns = result
-                    if via_dns:
+                    ws, domain, fronted, route = result
+                    if route == 'dns':
                         log.info("WS pool DNS route connected DC%d via %s%s",
                                  dc, domain, path)
+                    elif route.startswith('alternate:'):
+                        log.info("WS pool alternate-IP route connected DC%d via %s%s at %s",
+                                 dc, domain, path, route.split(':', 1)[1])
                     else:
                         log.debug("WS pool connected %s%s via %s (fronting=%s)",
                                   domain, path, target_ip, fronted)

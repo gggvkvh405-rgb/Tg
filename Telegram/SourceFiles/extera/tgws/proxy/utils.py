@@ -51,6 +51,13 @@ DC_DEFAULT_IPS: Dict[int, str] = {
     203: '91.105.192.100'
 }
 
+# Additional official WebSocket edge IPs observed in DNS for kwsN hostnames.
+# Keep the WebSocket Host/SNI as the DC hostname; these are only tried after
+# the user's configured endpoint and system-DNS route fail or race.
+DC_WS_ALTERNATE_IPS: Dict[int, List[str]] = {
+    1: ['149.154.174.100'],
+}
+
 DC_TEST_IPS: Dict[int, str] = {
     1: '149.154.175.10',
     2: '149.154.167.40',

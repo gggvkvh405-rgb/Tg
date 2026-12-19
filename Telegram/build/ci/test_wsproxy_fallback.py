@@ -41,13 +41,16 @@ class WsPoolDnsRouteTests(unittest.IsolatedAsyncioTestCase):
         pool = ws_pool_module._WsPool()
         dns_ws = _FakeWs()
         ip_cancelled = asyncio.Event()
+        alternate_cancelled = asyncio.Event()
 
         async def fake_connect(host, domain, **_kwargs):
-            if host == '149.154.175.50':
+            if host in ('149.154.175.50', '149.154.174.100'):
+                event = (ip_cancelled if host == '149.154.175.50'
+                         else alternate_cancelled)
                 try:
                     await asyncio.sleep(30)
                 finally:
-                    ip_cancelled.set()
+                    event.set()
             self.assertEqual(host, 'kws1.web.telegram.org')
             self.assertEqual(domain, 'kws1.web.telegram.org')
             return dns_ws
@@ -58,7 +61,44 @@ class WsPoolDnsRouteTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertIs(result, dns_ws)
         self.assertTrue(ip_cancelled.is_set(), 'blocked static-IP attempt should be cancelled')
+        self.assertTrue(alternate_cancelled.is_set(), 'losing alternate-IP attempt should be cancelled')
         self.assertFalse(dns_ws.closed, 'winning pool connection must stay open')
+
+    async def test_alternate_dc1_ip_wins_when_dns_and_static_routes_fail(self):
+        pool = ws_pool_module._WsPool()
+        alternate_ws = _FakeWs()
+        started = set()
+
+        async def fake_connect(host, domain, **_kwargs):
+            started.add(host)
+            if host == '149.154.174.100':
+                self.assertEqual(domain, 'kws1.web.telegram.org')
+                return alternate_ws
+            await asyncio.sleep(30)
+
+        with patch.object(ws_pool_module.RawWebSocket, 'connect', new=fake_connect):
+            result = await pool._connect_one(
+                1, '149.154.175.50', ['kws1.web.telegram.org'])
+
+        self.assertIs(result, alternate_ws)
+        self.assertIn('149.154.174.100', started)
+        self.assertFalse(alternate_ws.closed, 'winning alternate-IP connection must stay open')
+
+    async def test_custom_dc1_ip_does_not_enable_bundled_alternate(self):
+        pool = ws_pool_module._WsPool()
+        started = set()
+
+        async def fail_connect(host, domain, **_kwargs):
+            started.add(host)
+            await asyncio.sleep(0.01)
+            raise TimeoutError('blocked')
+
+        with patch.object(ws_pool_module.RawWebSocket, 'connect', new=fail_connect):
+            result = await pool._connect_one(
+                1, '198.51.100.7', ['kws1.web.telegram.org'])
+
+        self.assertIsNone(result)
+        self.assertNotIn('149.154.174.100', started)
 
 
 class FallbackRaceTests(unittest.IsolatedAsyncioTestCase):
