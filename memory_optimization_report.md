@@ -1,8 +1,8 @@
-# ByAzen — Optimization of RAM Consumption (final report draft)
+# ByAzen — Optimization of RAM Consumption (final report)
 
-Status: implementation complete for M1–M5; Release build and final before/after
-verification in progress. This file is updated with final numbers once
-`scripts/benchmark_memory.ps1` finishes on the rebuilt binary.
+Status: M1–M5 implementation, Release build, and before/after verification
+completed on 2026-12-15. The final measurements and acceptance checks are
+recorded below.
 
 ## 1. Baseline (unmodified `out\Release\ByAzen.exe`, 2026-12-15)
 

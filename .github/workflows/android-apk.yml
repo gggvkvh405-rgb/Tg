@@ -1,0 +1,77 @@
+name: Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/android-apk.yml"
+      - "android-port/**"
+      - "scripts/android/**"
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    name: Build native ByAzen Android APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Checkout ByAzen build overlay
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Test Android source overlay
+        run: python3 -m unittest scripts.android.test_prepare_byazen_source -v
+
+      - name: Checkout pinned Telegram Android source
+        uses: actions/checkout@v4
+        with:
+          repository: DrKLO/Telegram
+          ref: 4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7
+          path: android-source
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build components
+        run: |
+          # sdkmanager exits after the last prompt; prevent `yes` receiving SIGPIPE
+          # from turning an otherwise successful licenses step into a pipefail error.
+          set +o pipefail
+          yes | sdkmanager --licenses >/dev/null
+          set -o pipefail
+          sdkmanager \
+            "platform-tools" \
+            "platforms;android-36" \
+            "build-tools;36.0.0" \
+            "ndk;27.2.12479018" \
+            "cmake;3.22.1"
+
+      - name: Apply ByAzen identity and private app configuration
+        env:
+          BYAZEN_API_ID: ${{ secrets.BYAZEN_API_ID }}
+          BYAZEN_API_HASH: ${{ secrets.BYAZEN_API_HASH }}
+          BYAZEN_GOOGLE_SERVICES_JSON: ${{ secrets.BYAZEN_GOOGLE_SERVICES_JSON }}
+        run: python3 scripts/android/prepare_byazen_source.py "$GITHUB_WORKSPACE/android-source"
+
+      - name: Build debug APK for ARM phones
+        working-directory: android-source
+        run: ./gradlew --no-daemon --stacktrace :TMessagesProj_AppStandalone:assembleAfatDebug
+
+      - name: Upload installable debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ByAzen-Android-debug
+          path: android-source/TMessagesProj_AppStandalone/build/outputs/apk/afat/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
