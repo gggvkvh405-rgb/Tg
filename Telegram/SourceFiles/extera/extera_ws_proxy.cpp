@@ -300,6 +300,17 @@ void Launch() {
 	const auto gen = ++state.generation;
 	state.readyAttempts = 0;
 	state.probing = false;
+	// Always capture the interpreter's stderr: it is the proxy's log
+	// (INFO/WARN/tracebacks) and the only way to diagnose user machines.
+	const auto errLog = cWorkingDir() + u"tdata/tgws.err.log"_q;
+	QDir().mkpath(cWorkingDir() + u"tdata"_q);
+	{
+		QFile file(errLog);
+		if (file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+			file.close();
+		}
+	}
+	process->setStandardErrorFile(errLog, QIODevice::Append);
 	QObject::connect(process, &QProcess::started, [=] {
 		auto &st = Instance();
 		if (st.stopping || st.generation != gen || st.process != process) {
@@ -317,7 +328,10 @@ void Launch() {
 		[=](int exitCode, QProcess::ExitStatus) {
 			const auto errText = QString::fromUtf8(process->readAllStandardError()).trimmed();
 			if (!errText.isEmpty() || exitCode != 0) {
-				LOG(("WsProxy: process exited (%1): %2").arg(exitCode).arg(errText.left(500)));
+				LOG(("WsProxy: process exited (%1), log: %2 %3")
+					.arg(exitCode)
+					.arg(errLog)
+					.arg(errText.left(500)));
 			}
 			auto &state = Instance();
 			if (state.process == process) {
